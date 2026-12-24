@@ -2,7 +2,7 @@
 
 Compare incoming lots across suppliers without sending inspection records to a server. A small manufacturer can check a delivery against its PPM target, find the most common defect categories and follow corrective actions through verification.
 
-[Try the live demo](https://noorzcorp.github.io/lotgaugekit/) · [Download preview 0.1.0-preview.2 and checksums](https://github.com/noorzcorp/lotgaugekit/releases/tag/v0.1.0-preview.2) · MIT
+[Try the live demo](https://noorzcorp.github.io/lotgaugekit/) · [Download LotGaugeKit 1.0.0 and checksums](https://github.com/noorzcorp/lotgaugekit/releases/tag/v1.0.0) · MIT
 
 Choose **Explore sample** to try synthetic data. Use a dedicated local installation for your own records. The hosted demo shares browser storage with other pages on the same origin.
 
@@ -10,7 +10,11 @@ Choose **Explore sample** to try synthetic data. Use a dedicated local installat
 
 ## Start locally
 
-Extract the package. In its directory run `python3 -m http.server 8734 --bind 127.0.0.1` with Python 3. Visit `http://127.0.0.1:8734/` in a modern browser. Use a dedicated directory and keep backups outside it. No account, build or external runtime library is required. After the first successful load and cache activation, reload offline at the same address. Keep the files for recovery.
+Download LotGaugeKit-1.0.0.zip and SHA256SUMS. Compare the ZIP’s SHA-256 digest with the listed value before extracting it. On Windows use PowerShell’s Get-FileHash. Extract the package and open the lotgaugekit folder. In its directory run `python3 -m http.server 8734 --bind 127.0.0.1` with Python 3. Visit `http://127.0.0.1:8734/` in a modern browser. Use a dedicated directory and keep backups outside it. No account, build or external runtime library is required. After the first successful load and cache activation, reload offline at the same address. Keep the files for recovery.
+
+## Updating from the preview
+
+Export Backup JSON first. Keep the same browser profile, host and port. Replace the application files together, open the app online and close all tabs for the app. Reopen it and check for 1.0.0 in the footer. Version 1 records need no conversion. Check your totals before editing. See [recovery instructions](PRIVACY.md) if the old version persists.
 
 ## First inspection
 
@@ -28,6 +32,6 @@ CSV is for adding rows. Export a sample to get exact headers and type names. Use
 
 ## Limits and maintenance
 
-Data is local, unencrypted and subject to browser quotas and eviction. Use one tab and one device at a time. Files are limited to 25 MB, datasets to 5,000 rows and single-line fields to 160 characters. Large lists may be slow. Use whole unit counts up to one billion per entry. No multi-user sync or audit trail. Local offline workflow tested with Chromium, Firefox and WebKit through Playwright. Physical mobile devices and Safari remain unverified.
+Data is local, unencrypted and subject to browser quotas and eviction. Use one tab and one device at a time. Files are limited to 25 MB, datasets to 5,000 rows and single-line fields to 160 characters. Large lists may be slow. Use whole unit counts up to one billion per entry. No multi-user sync or audit trail. Local offline workflow tested with Chromium, Firefox and WebKit through Playwright. Physical mobile devices, Safari and assistive technology usability remain unverified. See [validation scope](VALIDATION.md).
 
 See [calculations](CALCULATIONS.md), [privacy and updates](PRIVACY.md), [contributing](CONTRIBUTING.md), [support](SUPPORT.md), [security](SECURITY.md) and [roadmap](ROADMAP.md).

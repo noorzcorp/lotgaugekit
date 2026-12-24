@@ -129,8 +129,23 @@ function save(next, recovery = false) {
     snapshot = s;
     locked = false;
   }
+  // Preserve filter intent across edits, including supplier renames.
+  const selected = $("supplier").value;
+  const previous = new Map(
+    rows.filter((x) => x.type === "Supplier").map((x) => [x.id, x.supplier]),
+  );
+  let selection = "";
+  const kept = [];
+  for (const x of next) {
+    if (x.type !== "Supplier") continue;
+    const old = previous.get(x.id);
+    if (old === selected) selection = x.supplier;
+    if (excluded.has(old)) kept.push(x.supplier);
+  }
+  excluded.clear();
+  for (const name of kept) excluded.add(name);
   rows = next;
-  refresh();
+  refresh(selection);
 }
 function names() {
   return rows
@@ -138,9 +153,8 @@ function names() {
     .map((a) => a.supplier)
     .sort();
 }
-function refresh() {
-  const sel = $("supplier"),
-    old = sel.value;
+function refresh(old = $("supplier").value) {
+  const sel = $("supplier");
   options(sel, names());
   sel.add(new Option("All suppliers", ""), 0);
   sel.value = names().includes(old) ? old : "";
@@ -454,8 +468,10 @@ function render() {
         const card = el(view, "article"),
           input = control(card, "Reduction %", null, p);
         input.type = "number";
+        input.setAttribute("aria-label", "Reduction % for scenario " + (p === 25 ? 1 : 2));
         input.max = 100;
         const out = el(card, "p");
+        out.setAttribute("aria-live", "polite");
         input.oninput = () => {
           try {
             const x = simulate(n, r, t, input.value);

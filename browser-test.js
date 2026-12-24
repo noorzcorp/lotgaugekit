@@ -42,7 +42,7 @@ const { [engine]: browserType } = require("playwright"),
     assert.match(await body(), /No matching/);
     await click("Explore sample");
     assert.equal(await p.locator("progress").count(), 9);
-    if (engine === "chromium") await p.screenshot({ path: "dashboard.png", fullPage: true });
+    if (engine === "chromium" && process.env.UPDATE_SCREENSHOT === "1") await p.screenshot({ path: "dashboard.png", fullPage: true });
     await p.evaluate(() => {
       const input = document.getElementById("start");
       input.type = "text";
@@ -63,6 +63,15 @@ const { [engine]: browserType } = require("playwright"),
     await p.locator("summary").first().click();
     await p.locator("#exclude input").first().check();
     assert.match(await body(), /No matching/);
+    // Supplier filters must follow the same record when its name changes.
+    await click("Records");
+    await click("Edit");
+    await fill("supplier", "Cedar North");
+    await click("Save");
+    await click("Overview");
+    assert.equal(await p.inputValue("#supplier"), "Cedar North");
+    assert(await p.getByLabel("Cedar North", { exact: true }).isChecked());
+    assert.match(await body(), /No matching/);
     await click("Reset filters");
     await click("Pareto");
     assert.match(await body(), /100% cumulative/);
@@ -75,6 +84,13 @@ const { [engine]: browserType } = require("playwright"),
     assert.match(await body(), /Check incoming/);
     await click("Return to my data");
     await click("Records");
+    await p.getByRole("button", { name: "Add Supplier" }).focus();
+    await p.keyboard.press("Enter");
+    assert(await p.locator("dialog input[name=supplier]").evaluate(
+      (el) => document.activeElement === el,
+    ));
+    await p.keyboard.press("Escape");
+    assert.equal(await p.evaluate(() => document.activeElement.textContent), "Add Supplier");
     await click("Add Supplier");
     await fill("supplier", "<b>Test</b>");
     await fill("target", "200");

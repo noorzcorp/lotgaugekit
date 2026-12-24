@@ -1,3 +1,10 @@
+# 1.0.0 · 2026-12-24
+
+- Keep supplier selections and exclusions attached to the same record after a rename. This prevents a filtered dashboard from silently including other suppliers.
+- Distinguish the two reduction controls for screen readers and announce scenario results. Strengthen field borders and keyboard focus indicators.
+- Refresh the offline cache and retain version 1 data. Back up before updating.
+- Add regression checks for supplier renames, keyboard navigation, CSV prefixes and the 5,000-record boundary.
+
 # 0.1.0-preview.2 · prerelease
 
 Invalid text month filters now show a validation error. The editor has an accessible name. Browser regression tests stop a temporary local server before reload and support three engines.

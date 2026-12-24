@@ -80,4 +80,27 @@ test("scenario", () =>
     allowed: 2,
     excess: 1,
   }));
+test("full dataset, overflow and recovery", () => {
+  const full = [rows[0], ...Array.from({ length: 4999 }, (_, i) => ({
+    ...rows[1], id: "lot-" + i, lot: String(i),
+    incoming: "1000000000", rejected: "1000",
+  }))];
+  const restored = c.restore(JSON.stringify({ version: 1, rows: full }));
+  eq(restored, full);
+  const result = c.totals(restored.slice(1), 1);
+  eq([result.n, result.r, result.ppm, result.excess],
+    [4999000000000, 4999000, 1, 0]);
+  assert.throws(() => c.validate([...full, rows[1]]), /5,000/);
+});
+test("CSV special prefixes survive export and import", () => {
+  for (const prefix of ["=", "+", "-", "@", "'"]) {
+    const data = [{ ...rows[0], supplier: prefix + "Example" }];
+    assert(c.csv(data).includes('"' + "'" + prefix + 'Example"'));
+    eq(c.parseCSV(c.csv(data)), data);
+  }
+});
+test("unsupported backup and invalid dates", () => {
+  assert.throws(() => c.restore(JSON.stringify({version: 2, rows})));
+  assert.throws(() => c.validate([rows[0], {...rows[1], month: "2026-13"}]));
+});
 console.log(passed, "passed");
