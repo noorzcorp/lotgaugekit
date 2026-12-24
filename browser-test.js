@@ -1,0 +1,165 @@
+const engine = process.env.ENGINE || "chromium";
+const { [engine]: browserType } = require("playwright"),
+  assert = require("node:assert/strict");
+(async () => {
+  const browser = await browserType.launch({
+    executablePath: engine === "chromium" ? process.env.CHROMIUM || "/usr/bin/chromium" : browserType.executablePath(),
+  });
+  const server = require("node:http").createServer((req, res) => {
+    const file = req.url === "/" ? "index.html" : req.url.slice(1);
+    const types = new Map([
+      ["index.html", "text/html"], ["style.css", "text/css"],
+      ["core.js", "text/javascript"], ["app.js", "text/javascript"],
+      ["sw.js", "text/javascript"],
+    ]);
+    if (!types.has(file)) return res.writeHead(404).end();
+    res.setHeader("Content-Type", types.get(file) + "; charset=utf-8");
+    res.end(require("node:fs").readFileSync(require("node:path").join(__dirname, file)));
+  });
+  try {
+    await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+    const p = await browser.newPage({ viewport: { width: 1250, height: 940 } });
+    p.setDefaultTimeout(2500);
+    const url = `http://127.0.0.1:${server.address().port}/`;
+    const errors = [];
+    p.on("pageerror", (e) => errors.push(e.message));
+    p.on("request", (r) => {
+      if (!r.url().startsWith(url)) errors.push("Unexpected network");
+    });
+    await p.goto(url);
+    await p.evaluate(() => navigator.serviceWorker.ready);
+    await p.waitForFunction(() => navigator.serviceWorker.controller !== null);
+    // Test offline reload with the actual origin unavailable on every engine.
+    await new Promise(resolve => {
+      server.close(resolve);
+      server.closeAllConnections();
+    });
+    await p.reload();
+    const click = (name) =>
+        p.getByRole("button", { name, exact: true }).first().click(),
+      fill = (k, v) => p.locator('[name="' + k + '"]').fill(v);
+    const body = () => p.locator("body").innerText();
+    assert.match(await body(), /No matching/);
+    await click("Explore sample");
+    assert.equal(await p.locator("progress").count(), 9);
+    if (engine === "chromium") await p.screenshot({ path: "dashboard.png", fullPage: true });
+    await p.evaluate(() => {
+      const input = document.getElementById("start");
+      input.type = "text";
+      input.value = "2026-13";
+      input.dispatchEvent(new Event("change"));
+    });
+    assert.match(await body(), /Use YYYY-MM/);
+    await p.evaluate(() => {
+      const input = document.getElementById("start");
+      input.value = "";
+      input.type = "month";
+      input.dispatchEvent(new Event("change"));
+    });
+    await p.selectOption("#supplier", "Cedar");
+    await p.fill("#start", "2026-06");
+    await p.locator("#start").press("Tab");
+    assert.match(await body(), /600 PPM/);
+    await p.locator("summary").first().click();
+    await p.locator("#exclude input").first().check();
+    assert.match(await body(), /No matching/);
+    await click("Reset filters");
+    await click("Pareto");
+    assert.match(await body(), /100% cumulative/);
+    await click("Actions");
+    assert.match(await body(), /Tray wear/);
+    await click("Scenarios");
+    assert.match(await body(), /avoided/);
+    await click("Calculator");
+    await fill("incoming", "2");
+    assert.match(await body(), /Check incoming/);
+    await click("Return to my data");
+    await click("Records");
+    await click("Add Supplier");
+    await fill("supplier", "<b>Test</b>");
+    await fill("target", "200");
+    await click("Save");
+    assert.equal(await p.locator("article b").count(), 0);
+    await click("Add Lot");
+    for (const [k, v] of Object.entries({
+      lot: "B",
+      incoming: "100",
+      rejected: "1",
+      month: "2026-01",
+    }))
+      await fill(k, v);
+    await click("Save");
+    await p.reload();
+    assert.match(await body(), /10,000 PPM/);
+    await click("Records");
+    const ids = () => p.locator("article p:nth-child(3)").allTextContents();
+    const a = await ids();
+    await p.getByText("Edit", { exact: true }).last().click();
+    await fill("rejected", "2");
+    await click("Save");
+    assert.deepEqual(await ids(), a);
+    async function download(name) {
+      const wait = p.waitForEvent("download");
+      await click(name);
+      return require("fs").readFileSync(await (await wait).path());
+    }
+    const csv = await download("Export CSV"),
+      json = await download("Backup JSON");
+    const upload = (name, buffer) =>
+      p
+        .locator("[type=file]")
+        .setInputFiles({ name, mimeType: "text/plain", buffer });
+    await upload("x.csv", csv);
+    await p.getByText(/duplicate ID/).waitFor();
+    await upload("bad.json", Buffer.from("{"));
+    await p.getByText(/Malformed JSON/).waitFor();
+    const del = async (yes) => {
+      p.once("dialog", (d) => (yes ? d.accept() : d.dismiss()));
+      await p.getByText("Delete", { exact: true }).last().click();
+    };
+    await del(false);
+    assert.deepEqual(await ids(), a);
+    await del(true);
+    await del(true);
+    for (const [name, buffer] of [
+      ["x.csv", csv],
+      ["x.json", json],
+    ]) {
+      p.once("dialog", (d) => d.accept());
+      await upload(name, buffer);
+      await p.getByText(/Imported 2/).waitFor();
+      assert.deepEqual(await ids(), a);
+    }
+    await p.reload();
+    assert.match(await body(), /20,000 PPM/);
+    await click("Explore sample");
+    await p.setViewportSize({ width: 360, height: 800 });
+    await p.emulateMedia({ colorScheme: "dark" });
+    for (const page of [
+      "Overview",
+      "Calculator",
+      "Pareto",
+      "Scenarios",
+      "Actions",
+      "Records",
+    ]) {
+      await click(page);
+      assert(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        page,
+      );
+    }
+    await p.keyboard.press("Tab");
+    assert(await p.evaluate(() => document.activeElement !== document.body));
+    assert.deepEqual(errors, []);
+    console.log(engine + " offline workflow passed");
+  } finally {
+    if (server.listening) server.close();
+    await browser.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

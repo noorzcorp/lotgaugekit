@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'self'; style-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"
+  />
+  <title>LotGaugeKit · Incoming quality</title>
+  <link rel="stylesheet" href="style.css" />
+  <header>
+    <strong>◈ LotGaugeKit</strong><button id="mode">Explore sample</button>
+  </header>
+  <main>
+    <p id="state"></p>
+    <p id="error" role="alert"></p>
+    <nav>
+      <button>Overview</button><button>Calculator</button><button>Pareto</button
+      ><button>Scenarios</button><button>Actions</button
+      ><button>Records</button>
+    </nav>
+    <div id="filters">
+      <label>Supplier<select id="supplier"></select></label>
+      <label>From<input type="month" placeholder="YYYY-MM" id="start" /></label
+      ><label>Through<input type="month" placeholder="YYYY-MM" id="end" /></label>
+      <label
+        >Overall target · PPM<input
+          id="target"
+          type="number"
+          min="0"
+          max="1000000"
+          value="1000"
+      /></label>
+      <button id="reset">Reset filters</button>
+      <details>
+        <summary>Exclude suppliers</summary>
+        <div id="exclude"></div>
+      </details>
+    </div>
+    <section id="view"></section>
+    <footer>
+      LotGaugeKit · 0.1.0-preview.2 · NoorzCorp<br />Keep an external JSON backup.
+      Clearing site data can erase records.
+    </footer>
+  </main>
+  <dialog aria-labelledby="heading">
+    <form id="editor">
+      <h2 id="heading"></h2>
+      <div id="inputs"></div>
+      <p role="alert" id="warning"></p>
+      <button>Save</button> <button type="button" id="cancel">Cancel</button>
+    </form>
+  </dialog>
+  <script src="core.js"></script>
+  <script src="app.js"></script>
+</html>

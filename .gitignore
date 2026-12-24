@@ -1,0 +1,7 @@
+.env*
+*.log
+*.csv
+*.json
+*.zip
+node_modules/
+.DS_Store
