@@ -103,4 +103,34 @@ test("unsupported backup and invalid dates", () => {
   assert.throws(() => c.restore(JSON.stringify({version: 2, rows})));
   assert.throws(() => c.validate([rows[0], {...rows[1], month: "2026-13"}]));
 });
+test("incremental CSV uses saved suppliers and rejects duplicates", () => {
+  eq(c.parseCSV(c.csv(rows.slice(1)), [rows[0]]), rows.slice(1));
+  assert.throws(() => c.parseCSV(c.csv(rows.slice(1)), rows), /CSV line 2/);
+  assert.throws(() => c.parseCSV(c.csv(rows.slice(1))), /Missing supplier/);
+  assert.throws(() => c.parseCSV(c.csv(rows) + ","), /Extra columns/);
+});
+test("ambiguous JSON and unsupported metadata are rejected", () => {
+  assert.throws(() => c.restore('{"version":1,"rows":[1],"rows":[]}'), /Duplicate/);
+  assert.throws(() => c.restore('{"version":1,"rows":[{"id":"a","\\u0069d":"b"}]}'), /Duplicate/);
+  assert.throws(() => c.restore('{"version":1,"rows":[],"extra":true}'), /only version/);
+  eq(c.restore("\uFEFF" + JSON.stringify({ version: 1, rows })), rows);
+});
+test("calendar boundaries, weighted rates and gaps", () => {
+  const data = [["2025-12",100,1],["2026-01",1,1],["2026-03",99,0],
+    ["2026-04",200,1],["2026-12",50,0]].map(([month,incoming,rejected]) =>
+      ({ month, incoming, rejected }));
+  eq(c.periods(data.reverse(), true, 5000).map(x => [x.label,x.months,x.ppm,x.delta,x.excess]),
+    [["2025 Q4",1,10000,null,1],["2026 Q1",2,10000,0,1],
+      ["2026 Q2",1,5000,-5000,0],["2026 Q4",1,0,null,0]]);
+  eq(c.periods(data, false, 0).map(x => x.delta), [null,990000,null,5000,null]);
+});
+test("annual budget uses unrounded baseline and whole units", () => {
+  eq(c.annualPlan(450000,540,20,450000,225000,273),
+    {target: 960, budget:432, remaining:159, volumeLeft:225000});
+  eq(c.annualPlan(3,1,0,3,3,2).remaining,-1);
+  eq(c.annualPlan(5e12,5e12,1,5e12,0,0).budget,4950000000000);
+  eq(c.annualPlan(7,1,100,100,0,0).budget,0);
+  assert.throws(() => c.annualPlan(10,1,0,10,11,0));
+  assert.throws(() => c.annualPlan(10,1,101,10,0,0));
+});
 console.log(passed, "passed");

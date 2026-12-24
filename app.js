@@ -101,6 +101,20 @@ function sample() {
     "Verified",
     "Checked next two lots",
   );
+  // A complete synthetic baseline year. Keep existing sample IDs stable.
+  for (const [i, name] of ["Cedar", "Quartz", "Reed"].entries()) {
+    for (let month = 1; month <= 12; month++) {
+      const period = "2025-" + String(month).padStart(2, "0");
+      const rejects = 12 + 3 * i + (month <= 6 ? 2 : -2);
+      add("Lot", name, period, ["Housing", "Pin", "Bracket"][i] + "-" + period,
+        10000 + 2500 * i, rejects);
+      add("Occurrence", name, period, ["Coating void", "Oversize", "Edge burr"][i],
+        rejects - 2);
+    }
+  }
+  add("Action", "Quartz", "2025-05", "Oversize / Pin-2025-05", "Tool wear",
+    "Set tool change interval", "Process engineer", "2025-06-12", "Verified",
+    "Gauge check passed on three consecutive lots");
   return validate(data);
 }
 function load() {
@@ -286,14 +300,21 @@ function manage() {
       if (!file) return;
       const before = rows;
       check(file.size <= 25000000, "Maximum file size is 25 MB");
-      const s = await file.text();
+      const bytes = await file.arrayBuffer();
+      let s;
+      try {
+        s = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+      } catch {
+        throw Error("File is not valid UTF-8. Export as UTF-8 and retry.");
+      }
       check(before === rows, "Dataset changed. Try again.");
       const json = /\.json$/i.test(file.name);
       check(json || /\.csv$/i.test(file.name), "Select a CSV or JSON file");
-      const next = json ? restore(s) : validate([...rows, ...parseCSV(s)]);
+      const next = json ? restore(s) : [...rows, ...parseCSV(s, rows)];
       if (
         confirm(
-          (json ? "Replace all records" : "Merge CSV") +
+          (json ? "Replace all " + rows.length + " records" :
+            "Add " + (next.length - rows.length) + " CSV records") +
             " in " +
             (demo ? "sample" : "your data") +
             "? Result: " +
@@ -325,7 +346,8 @@ function chart(title, items) {
     const bar = el(card, "progress");
     bar.max = max;
     bar.value = value;
-    bar.setAttribute("aria-label", name + " " + unit);
+    bar.setAttribute("aria-label", name + " · " + fmt(value) + " " + unit);
+    bar.setAttribute("aria-valuetext", fmt(value) + " " + unit);
   }
 }
 function stats(entries) {
@@ -371,6 +393,102 @@ function calculator() {
     "Count each rejected unit once. Divide rejected by incoming and multiply by 100 for percent or 1,000,000 for PPM. Zero incoming has no rate. Allowed units round down. Display values round to two decimals.",
   );
 }
+let quarterly = false;
+function trend(lots, target) {
+  const panel = el(view, "article");
+  panel.className = "trend";
+  const head = el(panel, "div");
+  head.className = "row";
+  el(head, "h2", "Defect rate · PPM");
+  const controls = el(head, "div");
+  const list = el(panel, "div");
+  const monthly = button(controls, "Monthly", () => draw(false));
+  const quarters = button(controls, "Quarterly", () => draw(true));
+  function draw(q) {
+    quarterly = q;
+    monthly.setAttribute("aria-pressed", String(!q));
+    quarters.setAttribute("aria-pressed", String(q));
+    list.replaceChildren();
+    const series = periods(lots, q, target);
+    const max = Math.max(1, ...series.map(x => x.ppm));
+    el(list, "p", "Lower is better. Changes compare adjacent periods. Expand for counts and target status.");
+    for (const x of series) {
+      const detail = el(list, "details");
+      const row = el(detail, "summary");
+      const partial = q && x.months < 3 ? " (" + x.months + "/3 months)" : "";
+      el(row, "span", x.label + partial);
+      const bar = el(row, "progress");
+      bar.setAttribute("aria-label", x.label + " PPM");
+      bar.setAttribute("aria-valuetext", fmt(x.ppm) + " PPM");
+      bar.max = max;
+      bar.value = x.ppm;
+      if (x.excess) bar.className = "above";
+      el(row, "strong", fmt(x.ppm) + " PPM");
+      const delta = x.delta === null ? "—" : (x.delta > 0 ? "+" : "") + fmt(x.delta);
+      el(row, "small", delta);
+      el(detail, "p", fmt(x.r) + " rejected of " + fmt(x.n) +
+        " · target " + fmt(target) + " PPM · " + summary(x.n, x.r, target));
+    }
+  }
+  draw(quarterly);
+}
+
+function planner(lots) {
+  if (!lots.length) {
+    el(view, "p", "No matching lots. Include a supplier with inspection data first.");
+    return;
+  }
+  const years = [...new Set(lots.map(x => x.month.slice(0, 4)))].sort().reverse();
+  el(view, "p", "Plan the next calendar year from recorded lots. Supplier filters apply. " +
+    "Month filters and the overall PPM target are ignored. Estimates reset when you leave or change suppliers.");
+  const panel = el(view, "article");
+  const line = el(panel, "div");
+  line.className = "row";
+  const base = control(line, "Baseline year", years);
+  const reduction = control(line, "Rate reduction %", null, 20);
+  const forecast = control(line, "Planned incoming units", null, "");
+  reduction.type = forecast.type = "number";
+  reduction.min = 0;
+  reduction.max = 100;
+  forecast.min = 1;
+  const basis = el(panel, "p");
+  const result = el(panel, "div");
+  result.setAttribute("aria-live", "polite");
+  let prior, actual;
+  function calculate() {
+    result.replaceChildren();
+    try {
+      check(/^\d+$/.test(forecast.value), "Enter a positive whole-number annual volume.");
+      const plan = annualPlan(prior.n, prior.r, reduction.value, +forecast.value, actual.n, actual.r);
+      el(result, "h2", (+base.value + 1) + " annual target");
+      el(result, "p", fmt(plan.target) + " PPM · " + fmt(plan.budget) + (plan.budget === 1 ? " reject allowed" : " rejects allowed")).className = "verdict";
+      el(result, "p", fmt(actual.r) + " rejects in " + fmt(actual.n) +
+        " recorded units · " + fmt(actual.ppm) + " PPM so far");
+      el(result, "p", (plan.remaining < 0 ? fmt(-plan.remaining) + " over the annual budget" :
+        fmt(plan.remaining) + (plan.remaining === 1 ? " reject left" : " rejects left") + " in the annual budget") +
+        " · " + fmt(plan.volumeLeft) + " planned units remaining");
+    } catch (err) {
+      el(result, "p", err.message);
+    }
+  }
+  function choose() {
+    const selected = lots.filter(x => x.month.slice(0, 4) === base.value);
+    const months = new Set(selected.map(x => x.month)).size;
+    prior = totals(selected, 0);
+    actual = totals(lots.filter(x => +x.month.slice(0, 4) === +base.value + 1), 0);
+    basis.textContent = base.value + " · " + fmt(prior.ppm) + " PPM · " +
+      fmt(prior.r) + " of " + fmt(prior.n) + " units · " + months +
+      "/12 months recorded. " + (months < 12 ? "Partial baseline. " : "") +
+      "Forecast starts at recorded baseline volume. Adjust for planned production.";
+    forecast.value = prior.n;
+    calculate();
+  }
+  base.value = years.find(year => new Set(lots.filter(x => x.month.startsWith(year)).map(x => x.month)).size === 12) || years[0];
+  base.onchange = choose;
+  forecast.oninput = reduction.oninput = calculate;
+  choose();
+}
+
 function render() {
   view.replaceChildren();
   $("error").textContent = "";
@@ -384,13 +502,23 @@ function render() {
     .querySelectorAll("nav button")
     .forEach((b) => b.setAttribute("aria-current", b.textContent === page));
   $("filters").hidden = ["Calculator", "Records"].includes(page);
+  for (const id of ["start", "end", "target"])
+    $(id).parentElement.hidden = page === "Annual plan";
+  const supplierNames = names();
+  const inScope = name => (!$("supplier").value || $("supplier").value === name)
+    && !excluded.has(name);
+  $("scope").textContent = supplierNames.filter(inScope).length + " of " +
+    supplierNames.length + " suppliers included" +
+    (excluded.size ? " · " + excluded.size + " excluded" : "") +
+    (excluded.has($("supplier").value) ? " · Selected supplier is excluded" : "");
   el(view, "h1", page === "Overview" ? "Incoming quality" : page);
   if (page === "Records") return manage();
   if (page === "Calculator") return calculator();
+  if (page === "Annual plan")
+    return planner(rows.filter(a => a.type === "Lot" && inScope(a.supplier)));
   try {
     const start = $("start").value,
-      end = $("end").value,
-      supplier = $("supplier").value;
+      end = $("end").value;
     for (const field of [$("start"), $("end")]) {
       check(
         field.validity.valid &&
@@ -405,8 +533,7 @@ function render() {
     const filtered = rows.filter(
       (a) =>
         a.month &&
-        (!supplier || supplier === a.supplier) &&
-        !excluded.has(a.supplier) &&
+        inScope(a.supplier) &&
         (!start || a.month >= start) &&
         (!end || a.month <= end),
     );
@@ -457,7 +584,8 @@ function render() {
       ["Defective %", percent],
       ["Weighted PPM", ppm],
     ]);
-    el(view, "p", "Actual · " + summary(n, r, t));
+    el(view, "p", "Actual · " + summary(n, r, t)).className =
+      metrics(n, r, t).excess ? "verdict over" : "verdict";
     if (page === "Scenarios") {
       el(
         view,
@@ -465,18 +593,31 @@ function render() {
         "Hypothetical reductions at unchanged volume. Avoided units round down. Actual records stay unchanged.",
       );
       for (const p of [25, 50]) {
-        const card = el(view, "article"),
-          input = control(card, "Reduction %", null, p);
+        const card = el(view, "article");
+        const title = p === 25 ? "Scenario A" : "Scenario B";
+        el(card, "h2", title);
+        const input = control(card, "Reduction %", null, p);
         input.type = "number";
+        input.min = 0;
         input.setAttribute("aria-label", "Reduction % for scenario " + (p === 25 ? 1 : 2));
         input.max = 100;
+        const slider = el(card, "input");
+        slider.type = "range";
+        slider.value = p;
+        slider.setAttribute("aria-label", title + " reduction percent");
+        slider.oninput = () => {
+          input.value = slider.value;
+          input.oninput();
+        };
         const out = el(card, "p");
         out.setAttribute("aria-live", "polite");
         input.oninput = () => {
           try {
             const x = simulate(n, r, t, input.value);
+            slider.value = input.value;
             out.textContent =
-              x.saved + " avoided · " + summary(n, r - x.saved, t);
+              fmt(x.saved) + " avoided · " + fmt(r - x.saved) + " projected rejects · " +
+              summary(n, r - x.saved, t) + " · " + fmt(ppm - x.ppm) + " PPM improvement";
           } catch (e) {
             out.textContent = e.message;
           }
@@ -490,11 +631,10 @@ function render() {
         .filter((a) => a.type === "Supplier")
         .map((a) => [a.supplier, +a.target]),
     );
-    for (const k of ["month", "supplier"])
-      chart(
-        k === "month" ? "Monthly trend" : "Supplier comparison",
-        group(lots, k).map(([name, g]) => {
-          const goal = k === "month" ? t : targets.get(name),
+    trend(lots, t);
+    chart("Supplier comparison",
+        group(lots, "supplier").map(([name, g]) => {
+          const goal = targets.get(name),
             m = totals(g, goal);
           return [
             name,
@@ -522,6 +662,12 @@ document.querySelectorAll("nav button").forEach(
     }),
 );
 for (const k of ["supplier", "start", "end", "target"]) $(k).onchange = render;
+for (const id of ["includeAll", "excludeAll"]) $(id).onclick = () => {
+  excluded.clear();
+  if (id === "excludeAll") for (const name of names()) excluded.add(name);
+  $("supplier").value = "";
+  refresh();
+};
 $("reset").onclick = () => {
   excluded.clear();
   $("supplier").value = $("start").value = $("end").value = "";
@@ -529,6 +675,7 @@ $("reset").onclick = () => {
   refresh();
 };
 $("mode").onclick = () => {
+  quarterly = false;
   demo = !demo;
   if (demo) rows = sample();
   else load();

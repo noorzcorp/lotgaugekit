@@ -16,7 +16,7 @@
     <p id="error" role="alert"></p>
     <nav>
       <button>Overview</button><button>Calculator</button><button>Pareto</button
-      ><button>Scenarios</button><button>Actions</button
+      ><button>Scenarios</button><button>Annual plan</button><button>Actions</button
       ><button>Records</button>
     </nav>
     <div id="filters">
@@ -34,12 +34,18 @@
       <button id="reset">Reset filters</button>
       <details>
         <summary>Exclude suppliers</summary>
+        <div class="row">
+          <button id="includeAll">Include all</button>
+          <button id="excludeAll">Exclude all</button>
+          <small>Checked suppliers are excluded.</small>
+        </div>
         <div id="exclude"></div>
       </details>
+      <small id="scope" aria-live="polite"></small>
     </div>
     <section id="view"></section>
     <footer>
-      LotGaugeKit · 1.0.0 · NoorzCorp<br />Keep an external JSON backup.
+      LotGaugeKit · 1.1.0 · NoorzCorp<br />Keep an external JSON backup.
       Clearing site data can erase records.
     </footer>
   </main>

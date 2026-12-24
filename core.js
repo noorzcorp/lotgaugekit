@@ -135,17 +135,17 @@ function csv(rows) {
     ),
   ].join("\r\n");
 }
-function parseCSV(s) {
+function parseCSV(s, existing = []) {
   const lines = s
     .replace(/^\uFEFF/, "")
-    .trimEnd()
+    .replace(/(?:\r?\n)+$/, "")
     .split(/\r?\n/);
   check(
     lines.shift() === columns.join(",") && lines.length,
     "Use the exported CSV header and include records",
   );
-  return validate(
-    lines.map((line, i) => {
+  check(lines.length + existing.length <= 5000, "Merge exceeds 5,000 records");
+  const added = lines.map((line, i) => {
       const row = {},
         re = /(?:"((?:[^"]|"")*)"|([^",]*)),/gy;
       line += ",";
@@ -159,13 +159,65 @@ function parseCSV(s) {
       }
       check(re.lastIndex === line.length, "Extra columns on line " + (i + 2));
       return row;
-    }),
-  );
+    });
+  try {
+    validate([...existing, ...added]);
+  } catch (e) {
+    throw Error(e.message.replace(/(?:Record |record )(\d+)/, (_, n) =>
+      +n > existing.length ? "CSV line " + (+n - existing.length + 1) : "Existing record " + n));
+  }
+  return added;
 }
 function restore(s) {
+  s = s.replace(/^\uFEFF/, "");
   const data = JSON.parse(s);
   check(data?.version === 1, "Unsupported backup version");
+  check(Object.keys(data).length === 2 && Array.isArray(data.rows),
+    "Backup must contain only version and rows");
+  // JSON.parse keeps only the last duplicate. Inspect keys in the original
+  // validated syntax, decoding escapes so "id" and "\u0069d" compare equally.
+  const stack = [];
+  for (const [token] of s.matchAll(/"(?:[^"\\]|\\.)*"\s*:?|[{}]/g)) {
+    if (token === "{") {
+      check(stack.length < 2, "Unexpected nested object");
+      stack.push(new Set());
+    } else if (token === "}") stack.pop();
+    else if (token.endsWith(":")) {
+      const key = JSON.parse(token.slice(0, -1));
+      const keys = stack[stack.length - 1];
+      check(!keys.has(key), "Duplicate JSON key");
+      keys.add(key);
+    }
+  }
   return validate(data.rows);
+}
+function periods(lots, quarterly, target) {
+  const buckets = new Map();
+  for (const lot of lots) {
+    const [year, month] = lot.month.split("-").map(Number);
+    const index = year * 12 + month - 1;
+    const k = quarterly ? Math.floor(index / 3) : index;
+    if (!buckets.has(k)) buckets.set(k, []);
+    buckets.get(k).push(lot);
+  }
+  const result = [];
+  for (const [key, items] of [...buckets].sort(([a], [b]) => a - b)) {
+    const m = totals(items, target);
+    const prev = result[result.length - 1];
+    const label = quarterly ? Math.floor(key / 4) + " Q" + (key % 4 + 1) : items[0].month;
+    result.push({ ...m, key, label, months: new Set(items.map(a => a.month)).size,
+      delta: prev && prev.key === key - 1 ? m.ppm - prev.ppm : null });
+  }
+  return result;
+}
+function annualPlan(n, r, reduction, forecast, used, rejected) {
+  check(n > 0 && forecast > 0 && Number.isSafeInteger(forecast) && forecast <= 5e12,
+    "Use a forecast of 1 to 5,000,000,000,000 whole units");
+  check(forecast >= used, "Forecast cannot be below recorded incoming volume");
+  const keep = 100 - number(reduction, 100);
+  const budget = Number(BigInt(forecast) * BigInt(r) * BigInt(keep) / (100n * BigInt(n)));
+  return { target: (r * keep) * 10000 / n, budget, remaining: budget - rejected,
+    volumeLeft: forecast - used };
 }
 function group(rows, key) {
   const map = new Map();
@@ -196,6 +248,8 @@ function simulate(n, r, t, p) {
 }
 if (typeof module !== "undefined")
   module.exports = {
+    periods,
+    annualPlan,
     metrics,
     totals,
     validate,

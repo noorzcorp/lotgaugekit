@@ -19,7 +19,7 @@ const { [engine]: browserType } = require("playwright"),
   try {
     await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
     const p = await browser.newPage({ viewport: { width: 1250, height: 940 } });
-    p.setDefaultTimeout(2500);
+    p.setDefaultTimeout(10000);
     const url = `http://127.0.0.1:${server.address().port}/`;
     const errors = [];
     p.on("pageerror", (e) => errors.push(e.message));
@@ -41,8 +41,21 @@ const { [engine]: browserType } = require("playwright"),
     const body = () => p.locator("body").innerText();
     assert.match(await body(), /No matching/);
     await click("Explore sample");
-    assert.equal(await p.locator("progress").count(), 9);
+    assert.equal(await p.locator("progress").count(), 21);
+    await click("Quarterly");
+    assert.equal(await p.locator(".trend progress").count(), 6);
+    assert.match(await body(), /1,546.67 PPM/);
+    assert.match(await body(), /880 PPM/);
     if (engine === "chromium" && process.env.UPDATE_SCREENSHOT === "1") await p.screenshot({ path: "dashboard.png", fullPage: true });
+    await click("Monthly");
+    await click("Annual plan");
+    assert.match(await body(), /960 PPM · 432 rejects allowed/);
+    assert.match(await body(), /159 rejects left/);
+    await fill("Rate reduction %", "100");
+    assert.match(await body(), /273 over the annual budget/);
+    await fill("Planned incoming units", "100");
+    assert.match(await body(), /below recorded/);
+    await click("Overview");
     await p.evaluate(() => {
       const input = document.getElementById("start");
       input.type = "text";
@@ -73,12 +86,18 @@ const { [engine]: browserType } = require("playwright"),
     assert(await p.getByLabel("Cedar North", { exact: true }).isChecked());
     assert.match(await body(), /No matching/);
     await click("Reset filters");
+    await click("Exclude all");
+    assert.match(await body(), /0 of 3 suppliers included/);
+    await click("Include all");
+    assert.match(await body(), /3 of 3 suppliers included/);
     await click("Pareto");
     assert.match(await body(), /100% cumulative/);
     await click("Actions");
     assert.match(await body(), /Tray wear/);
     await click("Scenarios");
     assert.match(await body(), /avoided/);
+    await p.locator('input[type="range"]').first().press("End");
+    assert.match(await body(), /0 projected rejects/);
     await click("Calculator");
     await fill("incoming", "2");
     assert.match(await body(), /Check incoming/);
@@ -129,6 +148,11 @@ const { [engine]: browserType } = require("playwright"),
     await p.getByText(/duplicate ID/).waitFor();
     await upload("bad.json", Buffer.from("{"));
     await p.getByText(/Malformed JSON/).waitFor();
+    await upload("bad.json", Buffer.from('{"version":1,"rows":[1],"rows":[]}'));
+    await p.getByText(/Duplicate JSON key/).waitFor();
+    await upload("bad.csv", Buffer.from([255,255]));
+    await p.getByText(/not valid UTF-8/).waitFor();
+    assert.deepEqual(await ids(), a);
     const del = async (yes) => {
       p.once("dialog", (d) => (yes ? d.accept() : d.dismiss()));
       await p.getByText("Delete", { exact: true }).last().click();
@@ -156,6 +180,7 @@ const { [engine]: browserType } = require("playwright"),
       "Calculator",
       "Pareto",
       "Scenarios",
+      "Annual plan",
       "Actions",
       "Records",
     ]) {

@@ -2,11 +2,17 @@
 
 LotGaugeKit is an offline incoming inspection tool for manufacturing quality teams. Compare supplier quality in defective parts per million (PPM), use Pareto analysis to rank defect categories and track corrective actions. Inspection records stay in your browser.
 
-[Try the live demo](https://noorzcorp.github.io/lotgaugekit/) · [Download LotGaugeKit 1.0.0 and checksums](https://github.com/noorzcorp/lotgaugekit/releases/tag/v1.0.0) · MIT
+[Try the live demo](https://noorzcorp.github.io/lotgaugekit/) · [Download LotGaugeKit 1.1.0 and checksums](https://github.com/noorzcorp/lotgaugekit/releases/tag/v1.1.0) · MIT
 
 Choose **Explore sample** to try synthetic data. Use a dedicated local installation for your own records. The hosted demo shares browser storage with other pages on the same origin.
 
 ![Synthetic incoming quality dashboard with monthly and supplier comparisons](dashboard.png)
+
+## Why this tool exists
+
+NoorzCorp built LotGaugeKit from experience with manufacturing quality, supplier monitoring, defect analysis and software QA. A supplier with ten inspected units should not carry the same weight as one with ten thousand. A defect category can also occur several times on one rejected part. The toolkit keeps those distinctions visible when a team reviews supplier performance and decides what to investigate.
+
+The software was developed with OpenAI Codex assistance. All example companies, lots and actions are synthetic. The examples illustrate decisions and do not claim deployment or measured savings at any organisation.
 
 ## Try a supplier review with sample data
 
@@ -21,13 +27,21 @@ Did April meet the target? Open the [demo](https://noorzcorp.github.io/lotgaugek
 
 Choose **Return to my data** to discard sample changes. [Check the formulas](CALCULATIONS.md) or [report an unexpected result](https://github.com/noorzcorp/lotgaugekit/issues/new/choose) using only the sample.
 
+## Compare periods and plan a reduction
+
+1. In **Explore sample**, choose **Reset filters**. In **Overview**, select **Quarterly**. Q1 2026 has 174 rejects in 112,500 units (1,546.67 PPM). Q2 has 99 in 112,500 (880 PPM). The change is −666.67 PPM. Expand a period for its inputs. A dash means no adjacent prior period. Partial quarters show the number of recorded months.
+2. Open **Exclude suppliers**. **Exclude all** clears the selection and checks every supplier. Uncheck just the suppliers you want to include. **Include all** restores the full group. The scope count shows the intersection with the single-supplier selector. **Reset filters** also clears dates and restores the 1,000 PPM target.
+3. With all suppliers included, open **Annual plan**. The 2025 baseline is 540 rejects in 450,000 units, or 1,200 PPM. A 20% rate reduction gives 960 PPM. At 450,000 planned units that allows 432 rejects for 2026. The 273 recorded through June leave 159 for the remaining 225,000 planned units. Change the forecast to reflect your production plan.
+4. The planner uses calendar years and the current supplier scope. It ignores month filters and the dashboard target. It starts with the latest year containing all twelve months, or the latest available year. A month containing one lot counts as recorded. Check completeness yourself. Incomplete years are never automatically annualised.
+5. In **Scenarios**, compare two temporary reductions using sliders or whole percentages. These use the filtered lots at fixed volume. Plans and simulations reset when you change views and never modify actual records.
+
 ## Start locally
 
-Download LotGaugeKit-1.0.0.zip and SHA256SUMS. Compare the ZIP’s SHA-256 digest with the listed value before extracting it. On Windows use PowerShell’s Get-FileHash. Extract the package and open the lotgaugekit folder. In its directory run `python3 -m http.server 8734 --bind 127.0.0.1` with Python 3. Visit `http://127.0.0.1:8734/` in a modern browser. Use a dedicated directory and keep backups outside it. No account, build or external runtime library is required. After the first successful load and cache activation, reload offline at the same address. Keep the files for recovery.
+Download LotGaugeKit-1.1.0.zip and SHA256SUMS. Compare the ZIP’s SHA-256 digest with the listed value before extracting it. On Windows use PowerShell’s Get-FileHash. Extract the package and open the lotgaugekit folder. In its directory run `python3 -m http.server 8734 --bind 127.0.0.1` with Python 3. Visit `http://127.0.0.1:8734/` in a modern browser. Use a dedicated directory and keep backups outside it. No account, build or external runtime library is required. After the first successful load and cache activation, reload offline at the same address. Keep the files for recovery.
 
-## Updating from the preview
+## Updating from 1.0.0 or the preview
 
-Export Backup JSON first. Keep the same browser profile, host and port. Replace the application files together, open the app online and close all tabs for the app. Reopen it and check for 1.0.0 in the footer. Version 1 records need no conversion. Check your totals before editing. See [recovery instructions](PRIVACY.md) if the old version persists.
+Export Backup JSON first. Keep the same browser profile, host and port. Replace the application files together, open the app online and close all tabs for the app. Reopen it and check for 1.1.0 in the footer. Version 1 records need no conversion. Check your totals before editing. See [recovery instructions](PRIVACY.md) if the old version persists.
 
 ## First inspection
 
@@ -41,7 +55,7 @@ Export Backup JSON first. Keep the same browser profile, host and port. Replace 
 
 Use **Backup JSON** before editing, updating or changing browsers. Restore the version 1 JSON through Records on the destination, review the count and confirm replacement. Check totals afterwards. A damaged dataset blocks normal saves. Download raw data before restoring a known good backup. If storage is disabled, enable it for this origin or use a different browser.
 
-CSV is for adding rows. Export a sample to get exact headers and type names. Use UTF-8, one line per record, unique alphanumeric or hyphen IDs and blank unrelated columns. Include referenced suppliers or use existing ones. Repeated IDs, supplier names, lot references per supplier, and repeated categories or issue titles per supplier/month are rejected. Correct the indicated row and retry. A full CSV import into an empty store can rebuild the records. Prefer JSON for backups. Text starting with spreadsheet formula markers or apostrophes receives a leading apostrophe in CSV. Import spreadsheet columns as text.
+CSV is for adding rows. Export a sample to get exact headers and type names. Use UTF-8, one line per record, unique alphanumeric or hyphen IDs and blank unrelated columns. Include referenced suppliers or use exact names from existing records. A lot-only CSV can reference a saved supplier. Invalid UTF-8, malformed lines, duplicate JSON keys and unexpected backup fields stop import before replacement. Review the confirmation count, especially for an empty JSON backup. Repeated IDs, supplier names, lot references per supplier, and repeated categories or issue titles per supplier/month are rejected. Correct the indicated row and retry. A full CSV import into an empty store can rebuild the records. Prefer JSON for backups. Text starting with spreadsheet formula markers or apostrophes receives a leading apostrophe in CSV. Import spreadsheet columns as text.
 
 ## Limits and maintenance
 

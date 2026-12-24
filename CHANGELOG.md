@@ -1,3 +1,11 @@
+# 1.1.0 · 2026-12-24
+
+- Compare weighted PPM by month or calendar quarter, see adjacent changes and expand rows for counts.
+- Estimate next year's reject budget from a recorded baseline, planned volume and reduction target. Adjust two temporary scenarios with sliders.
+- Include or exclude groups of suppliers and see the scope count. Explore a full synthetic baseline year plus six months of follow-up inspections.
+- Fix lot-only CSV imports referencing existing suppliers. Reject invalid UTF-8, duplicate JSON keys and unexpected backup fields before replacing records.
+- Keep the version 1 storage schema. Export a JSON backup before updating. See [validation](VALIDATION.md) for test coverage and limits.
+
 # 1.0.0 · 2026-12-24
 
 - Keep supplier selections and exclusions attached to the same record after a rename. This prevents a filtered dashboard from silently including other suppliers.

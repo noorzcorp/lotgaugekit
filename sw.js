@@ -1,5 +1,5 @@
 const prefix = "lotgaugekit-" + self.registration.scope + "-",
-  cacheName = prefix + "1.0.0";
+  cacheName = prefix + "1.1.0";
 const urls = ["./", "index.html", "style.css", "app.js", "core.js"].map(
   (x) => new URL(x, self.registration.scope).href,
 );

@@ -103,6 +103,108 @@ dialog {
 #filters {
   align-items: end;
 }
+#scope {
+  flex-basis: 100%;
+}
+#exclude label {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 8px;
+}
+#exclude input {
+  width: 20px;
+  height: 20px;
+}
+input[type="range"] {
+  width: 100%;
+  padding: 12px 0;
+  accent-color: var(--accent);
+}
+main {
+  font-variant-numeric: tabular-nums;
+}
+nav {
+  gap: 6px;
+}
+nav button {
+  font-size: 15px;
+  flex: 1 1 auto;
+}
+.grid article {
+  border-top: 4px solid var(--accent);
+}
+.grid article:last-child {
+  background: #103b43;
+  color: white;
+}
+.grid article:last-child small {
+  color: #b5eee3;
+}
+.verdict {
+  border-left: 5px solid var(--accent);
+  padding: 10px 16px;
+  background: var(--bg);
+  color: var(--ink);
+  font-weight: 600;
+}
+.over {
+  border-color: #d47a2e;
+}
+.trend .row {
+  justify-content: space-between;
+}
+.trend h2 {
+  margin: 0;
+}
+.trend button[aria-pressed="true"] {
+  background: #00695e;
+  color: white;
+}
+.trend button + button {
+  margin-left: 6px;
+}
+.trend details {
+  border-top: 1px solid var(--line);
+}
+.trend summary {
+  display: grid;
+  grid-template-columns: 13em 1fr 10em 6em;
+  gap: 10px;
+  align-items: center;
+  padding: 5px 0;
+  color: var(--ink);
+}
+.trend summary span::before {
+  content: "+ ";
+  color: var(--accent);
+}
+.trend details[open] summary span::before {
+  content: "− ";
+}
+.trend strong, .trend small {
+  text-align: right;
+}
+.trend progress {
+  height: 18px;
+  min-width: 0;
+}
+.above {
+  accent-color: #d47a2e;
+}
+@media (max-width: 800px) {
+  .trend summary {
+    grid-template-columns: 1fr 1fr;
+  }
+  .trend progress {
+    grid-row: 2;
+  }
+  .trend strong {
+    grid-row: 1;
+    grid-column: 2;
+  }
+}
 details {
   width: 100%;
 }
