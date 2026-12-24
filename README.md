@@ -1,12 +1,25 @@
 # LotGaugeKit
 
-Compare incoming lots across suppliers without sending inspection records to a server. A small manufacturer can check a delivery against its PPM target, find the most common defect categories and follow corrective actions through verification.
+LotGaugeKit is an offline incoming inspection tool for manufacturing quality teams. Compare supplier quality in defective parts per million (PPM), use Pareto analysis to rank defect categories and track corrective actions. Inspection records stay in your browser.
 
 [Try the live demo](https://noorzcorp.github.io/lotgaugekit/) · [Download LotGaugeKit 1.0.0 and checksums](https://github.com/noorzcorp/lotgaugekit/releases/tag/v1.0.0) · MIT
 
 Choose **Explore sample** to try synthetic data. Use a dedicated local installation for your own records. The hosted demo shares browser storage with other pages on the same origin.
 
 ![Synthetic incoming quality dashboard with monthly and supplier comparisons](dashboard.png)
+
+## Try a supplier review with sample data
+
+Did April meet the target? Open the [demo](https://noorzcorp.github.io/lotgaugekit/), choose **Explore sample**, and set both **From** and **Through** to April 2026. Leave all suppliers selected and the overall target at 1,000 PPM.
+
+| View | What to look for | What it means |
+| --- | --- | --- |
+| Overview | 39 rejected out of 37,500 incoming | 1,040 PPM. The target permits 37 whole rejects, so April is two over. The rounded 0.1% display can hide that difference. |
+| Pareto | 10 scratches and 8 burrs out of 24 occurrences | These two categories account for 75% of logged occurrences. The occurrence log is separate from the count of rejected units. |
+| Scenarios | Leave the first reduction at 25% | Avoiding nine rejects leaves 30, or 800 PPM. This is a projection. The April records stay unchanged. |
+| Actions | Cedar, Scratch / Batch 4 | The record links tray wear to a replacement insert and a check of the next two lots. |
+
+Choose **Return to my data** to discard sample changes. [Check the formulas](CALCULATIONS.md) or [report an unexpected result](https://github.com/noorzcorp/lotgaugekit/issues/new/choose) using only the sample.
 
 ## Start locally
 
