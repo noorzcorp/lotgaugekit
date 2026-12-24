@@ -2,7 +2,9 @@
 
 Compare incoming lots across suppliers without sending inspection records to a server. A small manufacturer can check a delivery against its PPM target, find the most common defect categories and follow corrective actions through verification.
 
-**Local preview 0.1.0-preview.2 · MIT · No public release or hosted demo yet**
+[Try the live demo](https://noorzcorp.github.io/lotgaugekit/) · [Download preview 0.1.0-preview.2 and checksums](https://github.com/noorzcorp/lotgaugekit/releases/tag/v0.1.0-preview.2) · MIT
+
+Choose **Explore sample** to try synthetic data. Use a dedicated local installation for your own records. The hosted demo shares browser storage with other pages on the same origin.
 
 ![Synthetic incoming quality dashboard with monthly and supplier comparisons](dashboard.png)
 
