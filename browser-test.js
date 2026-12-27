@@ -172,7 +172,37 @@ const { [engine]: browserType } = require("playwright"),
     }
     await p.reload();
     assert.match(await body(), /20,000 PPM/);
+    await click("Records");
+    const key = "lotgaugekit-v1";
+    const saved = await p.evaluate(k => localStorage.getItem(k), key);
+    // Simulate another tab writing after the current snapshot was read.
+    await p.evaluate(k => localStorage.setItem(k, "{broken"), key);
+    const unexpected = [];
+    p.on("download", d => unexpected.push(d.suggestedFilename()));
+    await click("Backup JSON");
+    assert.match(await body(), /Export blocked.*Storage changed/);
+    await p.reload();
+    await click("Records");
+    for (const name of ["Backup JSON", "Export CSV"]) {
+      await click(name);
+      assert.match(await body(), /Export blocked.*Recover raw data/);
+    }
+    assert.equal((await download("Recover raw data")).toString(), "{broken");
+    assert.deepEqual(unexpected, ["quality-raw.txt"]);
+    p.once("dialog", d => d.accept());
+    await upload("restore.json", Buffer.from(saved));
+    await p.getByText(/Imported 2/).waitFor();
+    assert.deepEqual(await ids(), a);
     await click("Explore sample");
+    await click("Records");
+    const all = JSON.parse((await download("Backup JSON")).toString()).rows;
+    assert.equal(await p.locator("article").count(), 50);
+    await click("Next page");
+    assert.equal((await ids())[0], "ID " + all[50].id);
+    await click("Previous page");
+    await p.getByRole("searchbox").fill("pin-2025-05");
+    assert.match(await body(), /Pin-2025-05/);
+    assert.deepEqual(JSON.parse((await download("Backup JSON")).toString()).rows, all);
     await p.setViewportSize({ width: 360, height: 800 });
     await p.emulateMedia({ colorScheme: "dark" });
     for (const page of [

@@ -1,3 +1,9 @@
+# 1.2.0 · 2026-12-27
+
+- Find lots and related actions by reference, supplier, month or any other field. Records renders 50 cards per page. Backups still cover every page.
+- Block normal JSON and CSV exports when saved data cannot be read or has changed elsewhere. Previously an empty or stale export could look like a current backup. Raw recovery remains available for unreadable records.
+- Keep version 1 data, offline use and existing import rules. See [validation](VALIDATION.md) for upgrade and rollback results.
+
 # 1.1.0 · 2026-12-24
 
 - Compare weighted PPM by month or calendar quarter, see adjacent changes and expand rows for counts.

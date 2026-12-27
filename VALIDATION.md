@@ -1,4 +1,13 @@
-# LotGaugeKit 1.1.0 validation
+# LotGaugeKit 1.2.0 validation
+
+Synthetic records on Windows. All 18 Node groups passed. The offline browser workflow passed in Chrome, Playwright Firefox and Playwright WebKit. Added checks cover stale and damaged exports, raw recovery, restoring known good JSON, paging, case-insensitive search and full backup while searching. See [test instructions](CONTRIBUTING.md).
+
+In Chrome and Edge a supplier and 4,999 lots produced 50 cards on the first page. Searching for the last lot displayed one card and the JSON export reproduced all 5,000 rows. In a single Chrome comparison the synchronous render and layout took 196 ms before pagination and 5 ms afterwards. Timing varies by device. Automated axe-core checks on the seven views at 360 CSS pixels found no violations of the selected WCAG 2.0/2.1 A and AA rules. This does not establish conformance.
+
+Chrome retained byte-identical synthetic version 1 records through 1.0.0 → 1.1.0 → 1.2.0 → 1.1.0 on the same origin. Offline reload showed 1,000 PPM and one application cache at each step. For rollback, first preserve a known good JSON backup, then follow the [update steps](PRIVACY.md) with the previous verified package. Close all tabs and verify the footer version and totals before editing. Older builds lack the export safeguards.
+
+## Historical 1.1.0 validation
+
 
 Tests used synthetic records on Windows. The release targets modern desktop browsers in a secure context or on loopback. Keep an external JSON backup.
 

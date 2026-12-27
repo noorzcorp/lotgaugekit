@@ -5,6 +5,8 @@
 - [1.0.0](https://github.com/noorzcorp/lotgaugekit/releases/tag/v1.0.0) established offline incoming inspection, weighted PPM, supplier tracking, Pareto analysis, action records and versioned backups.
 - 1.1.0 adds quarterly change comparisons, annual reduction planning, scenario sliders, group filtering and stricter import checks. See the [change history](CHANGELOG.md) and [test scope](VALIDATION.md).
 
+- 1.2.0 adds record search, pagination and checks for stale or unreadable storage before export.
+
 ## Next checks
 
 These are open validation questions. No release date is committed.

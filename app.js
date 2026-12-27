@@ -118,6 +118,7 @@ function sample() {
   return validate(data);
 }
 function load() {
+  snapshot = null;
   try {
     snapshot = localStorage.getItem(key);
     rows = snapshot === null ? [] : restore(snapshot);
@@ -227,7 +228,7 @@ function edit(type, a) {
   document.querySelector("dialog").showModal();
 }
 $("cancel").onclick = () => document.querySelector("dialog").close();
-function records(data) {
+function records(data, parent = view) {
   if (!data.length)
     el(
       view,
@@ -235,7 +236,7 @@ function records(data) {
       "No records here yet. Add a supplier before entering its lots.",
     );
   for (const a of data) {
-    const card = el(view, "article");
+    const card = el(parent, "article");
     el(
       card,
       "h2",
@@ -276,19 +277,62 @@ function download(name, data) {
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 5000);
 }
+function exportRecords(asJSON) {
+  try {
+    if (!demo) {
+      check(!locked, "Export blocked. Recover raw data or restore a known good backup.");
+      check(localStorage.getItem(key) === snapshot,
+        "Export blocked. Storage changed elsewhere. Reload and review the records.");
+    }
+    if (asJSON) download("backup.json", JSON.stringify({ version: 1, rows }));
+    else download("records.csv", csv(rows));
+  } catch (e) {
+    $("error").textContent = e.message;
+  }
+}
+
+function browseRecords() {
+  if (!rows.length) return records(rows);
+  const search = el(el(view, "label", "Search all fields and IDs"), "input");
+  search.type = "search";
+  const bar = el(view, "div");
+  bar.className = "row";
+  const size = 50;
+  let offset = 0, matches = rows;
+  const prev = button(bar, "Previous page", () => show(offset - size));
+  const range = el(bar, "span");
+  range.setAttribute("role", "status");
+  const next = button(bar, "Next page", () => show(offset + size));
+  const list = el(view, "div");
+  function show(start) {
+    offset = start;
+    const end = Math.min(matches.length, start + size);
+    prev.disabled = start === 0;
+    next.disabled = end === matches.length;
+    range.textContent = end ? (start + 1) + "–" + end + " of " + matches.length : "No matches";
+    list.replaceChildren();
+    if (end) records(matches.slice(start, end), list);
+  }
+  search.oninput = () => {
+    const term = search.value.trim().toLowerCase();
+    matches = term ? rows.filter(row =>
+      Object.values(row).some(value => value.toLowerCase().includes(term))) : rows;
+    show(0);
+  };
+  show(0);
+}
+
 function manage() {
   el(
     view,
     "p",
-    "All records • filters do not apply. CSV adds rows. JSON replaces the dataset after confirmation.",
+    "Exports include all records across pages and searches. CSV adds rows. JSON replaces the dataset after confirmation.",
   );
   const bar = el(view, "div");
   bar.className = "row";
   for (const type in fields) button(bar, "Add " + type, () => edit(type));
-  button(bar, "Export CSV", () => download("records.csv", csv(rows)));
-  button(bar, "Backup JSON", () =>
-    download("backup.json", JSON.stringify({ version: 1, rows })),
-  );
+  button(bar, "Export CSV", () => exportRecords(false));
+  button(bar, "Backup JSON", () => exportRecords(true));
   if (locked && snapshot !== null && !demo)
     button(bar, "Recover raw data", () => download("raw.txt", snapshot));
   const input = el(el(view, "label", "Import CSV or restore JSON"), "input");
@@ -313,7 +357,8 @@ function manage() {
       const next = json ? restore(s) : [...rows, ...parseCSV(s, rows)];
       if (
         confirm(
-          (json ? "Replace all " + rows.length + " records" :
+          (json ? (locked && !demo ? "Replace unreadable storage (recover raw data first)" :
+            "Replace all " + rows.length + " records") :
             "Add " + (next.length - rows.length) + " CSV records") +
             " in " +
             (demo ? "sample" : "your data") +
@@ -333,7 +378,7 @@ function manage() {
     }
     input.value = "";
   };
-  records(rows);
+  if (!locked || demo) browseRecords();
 }
 function chart(title, items) {
   const card = el(view, "article");

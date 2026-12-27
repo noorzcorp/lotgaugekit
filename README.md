@@ -2,11 +2,11 @@
 
 LotGaugeKit is an offline incoming inspection tool for manufacturing quality teams. Compare supplier quality in defective parts per million (PPM), use Pareto analysis to rank defect categories and track corrective actions. Inspection records stay in your browser.
 
-[Try the live demo](https://noorzcorp.github.io/lotgaugekit/) · [Download LotGaugeKit 1.1.0 and checksums](https://github.com/noorzcorp/lotgaugekit/releases/tag/v1.1.0) · MIT
+[Try the live demo](https://noorzcorp.github.io/lotgaugekit/) · [Download LotGaugeKit 1.2.0 and checksums](https://github.com/noorzcorp/lotgaugekit/releases/tag/v1.2.0) · MIT
 
 Choose **Explore sample** to try synthetic data. Use a dedicated local installation for your own records. The hosted demo shares browser storage with other pages on the same origin.
 
-![Synthetic incoming quality dashboard with monthly and supplier comparisons](dashboard.png)
+![Synthetic incoming quality dashboard in 1.1.0 with quarterly and supplier comparisons](dashboard.png)
 
 ## Why this tool exists
 
@@ -37,11 +37,11 @@ Choose **Return to my data** to discard sample changes. [Check the formulas](CAL
 
 ## Start locally
 
-Download LotGaugeKit-1.1.0.zip and SHA256SUMS. Compare the ZIP’s SHA-256 digest with the listed value before extracting it. On Windows use PowerShell’s Get-FileHash. Extract the package and open the lotgaugekit folder. In its directory run `python3 -m http.server 8734 --bind 127.0.0.1` with Python 3. Visit `http://127.0.0.1:8734/` in a modern browser. Use a dedicated directory and keep backups outside it. No account, build or external runtime library is required. After the first successful load and cache activation, reload offline at the same address. Keep the files for recovery.
+Download LotGaugeKit-1.2.0.zip and SHA256SUMS. Compare the ZIP’s SHA-256 digest with the listed value before extracting it. On Windows use PowerShell’s Get-FileHash. Extract the package and open the lotgaugekit folder. In its directory run `python3 -m http.server 8734 --bind 127.0.0.1` with Python 3. Visit `http://127.0.0.1:8734/` in a modern browser. Use a dedicated directory and keep backups outside it. No account, build or external runtime library is required. After the first successful load and cache activation, reload offline at the same address. Keep the files for recovery.
 
-## Updating from 1.0.0 or the preview
+## Updating from 1.1.0 or earlier
 
-Export Backup JSON first. Keep the same browser profile, host and port. Replace the application files together, open the app online and close all tabs for the app. Reopen it and check for 1.1.0 in the footer. Version 1 records need no conversion. Check your totals before editing. See [recovery instructions](PRIVACY.md) if the old version persists.
+Export Backup JSON first. Keep the same browser profile, host and port. Replace the application files together, open the app online and close all tabs for the app. Reopen it and check for 1.2.0 in the footer. Version 1 records need no conversion. Check your totals before editing. See [recovery instructions](PRIVACY.md) if the old version persists.
 
 ## First inspection
 
@@ -51,9 +51,13 @@ Export Backup JSON first. Keep the same browser profile, host and port. Replace 
 4. Add monthly occurrence totals by category. **Pareto** ranks occurrences. Expand a row to see its share. **Scenarios** compares two hypothetical reductions without saving them.
 5. Under **Actions**, record the issue and lot reference, role and due date. Use “Pending” while investigating. Record the evidence before selecting Verified. Keep completed entries for history. Editing replaces the current entry, with no revision log.
 
+## Find an inspection record
+
+In **Explore sample**, open **Records** and search for **Pin-2025-05**. The matching lot and its corrective action share that reference. Search checks every field and record ID without regard to case. It only changes the list. Clear the search to browse 50 records per page. Editing or re-opening Records resets the list. JSON and CSV exports always include the entire current dataset, even during a search.
+
 ## Data and recovery
 
-Use **Backup JSON** before editing, updating or changing browsers. Restore the version 1 JSON through Records on the destination, review the count and confirm replacement. Check totals afterwards. A damaged dataset blocks normal saves. Download raw data before restoring a known good backup. If storage is disabled, enable it for this origin or use a different browser.
+Use **Backup JSON** before editing, updating or changing browsers. Restore the version 1 JSON through Records on the destination, review the count and confirm replacement. Check totals afterwards. If another tab changes storage, reload and review the current dataset before exporting. A damaged dataset blocks normal saves and ordinary exports. Use **Recover raw data** when available and protect the downloaded file. Download raw data before restoring a known good backup. If storage is disabled, enable it for this origin or use a different browser.
 
 CSV is for adding rows. Export a sample to get exact headers and type names. Use UTF-8, one line per record, unique alphanumeric or hyphen IDs and blank unrelated columns. Include referenced suppliers or use exact names from existing records. A lot-only CSV can reference a saved supplier. Invalid UTF-8, malformed lines, duplicate JSON keys and unexpected backup fields stop import before replacement. Review the confirmation count, especially for an empty JSON backup. Repeated IDs, supplier names, lot references per supplier, and repeated categories or issue titles per supplier/month are rejected. Correct the indicated row and retry. A full CSV import into an empty store can rebuild the records. Prefer JSON for backups. Text starting with spreadsheet formula markers or apostrophes receives a leading apostrophe in CSV. Import spreadsheet columns as text.
 
