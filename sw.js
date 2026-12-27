@@ -1,10 +1,12 @@
 const prefix = "lotgaugekit-" + self.registration.scope + "-",
-  cacheName = prefix + "1.2.0";
+  cacheName = prefix + "1.2.0-r2";
 const urls = ["./", "index.html", "style.css", "app.js", "core.js"].map(
   (x) => new URL(x, self.registration.scope).href,
 );
 self.addEventListener("install", (e) =>
-  e.waitUntil(caches.open(cacheName).then((c) => c.addAll(urls))),
+  // A fresh cache name alone does not bypass still-fresh HTTP responses.
+  e.waitUntil(caches.open(cacheName).then((c) =>
+    c.addAll(urls.map(url => new Request(url, { cache: "reload" }))))),
 );
 self.addEventListener("activate", (e) =>
   e.waitUntil(

@@ -6,6 +6,8 @@ In Chrome and Edge a supplier and 4,999 lots produced 50 cards on the first page
 
 Chrome retained byte-identical synthetic version 1 records through 1.0.0 → 1.1.0 → 1.2.0 → 1.1.0 on the same origin. Offline reload showed 1,000 PPM and one application cache at each step. For rollback, first preserve a known good JSON backup, then follow the [update steps](PRIVACY.md) with the previous verified package. Close all tabs and verify the footer version and totals before editing. Older builds lack the export safeguards.
 
+An additional Chrome upgrade test served 1.1.0 assets with a one-hour HTTP cache lifetime. The first implementation reused old responses in the new offline cache. The revised worker reloads all shell resources during installation. The offline test checks the footer, Records search and unchanged stored data after activation.
+
 ## Historical 1.1.0 validation
 
 
