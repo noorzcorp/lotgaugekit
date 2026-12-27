@@ -4,6 +4,8 @@ LotGaugeKit is an offline incoming inspection tool for manufacturing quality tea
 
 [Try the live demo](https://noorzcorp.github.io/lotgaugekit/) · [Download LotGaugeKit 1.2.0 and checksums](https://github.com/noorzcorp/lotgaugekit/releases/tag/v1.2.0) · MIT
 
+**[Practice a supplier review](https://noorzcorp.github.io/lotgaugekit/guide/)** with seven worked examples, a target calculator and [downloadable CSV and JSON files](https://noorzcorp.github.io/lotgaugekit/guide/#files). These optional materials are hosted separately from the 1.2.0 ZIP.
+
 Choose **Explore sample** to try synthetic data. Use a dedicated local installation for your own records. The hosted demo shares browser storage with other pages on the same origin.
 
 ![Synthetic incoming quality dashboard in 1.1.0 with quarterly and supplier comparisons](dashboard.png)

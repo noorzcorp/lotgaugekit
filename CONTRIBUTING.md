@@ -16,3 +16,9 @@ Search [existing issues](https://github.com/noorzcorp/lotgaugekit/issues) first.
 Use synthetic examples and follow the [conduct policy](CODE_OF_CONDUCT.md). For browser regression use a separate development environment with Playwright available to Node and Chromium installed. Set CHROMIUM to its executable if necessary. Run `node browser-test.js` for Chromium. Set UPDATE_SCREENSHOT=1 only when intentionally refreshing the sample screenshot. With Playwright Firefox and WebKit installed, run `ENGINE=firefox node browser-test.js` and `ENGINE=webkit node browser-test.js`. Each run starts a temporary loopback server and stops it before the offline checks. Check keyboard focus, narrow layouts and backup restore.
 
 Maintainers reproduce reports, label impact and prioritise data loss, privacy and incorrect results. Review pull requests for test coverage, accessibility, offline updates, attribution and data compatibility. Require passing regression checks before merging. For releases bump the worker cache version, verify migration and recovery, update notes, scan metadata and assets, tag a reviewed commit and verify checksums and public downloads. Stop distribution on serious regressions and restore the last verified package with a fresh cache version.
+
+## Practice data checks
+
+Run `node guide/check.cjs` to verify the four downloadable files and the seven worked answers against core.js. For changes to the synthetic sample, compare the sample JSON export to guide/practice.json and regenerate the practice files together. Treat all other CSV and JSON files as private by default. Never commit real inspection records.
+
+For a manual usability check, open the [guide](https://noorzcorp.github.io/lotgaugekit/guide/) without signing in. Try a supplier review with the keyboard, search for the lot and print the worked answers. Report the exercise number and first unclear step using only fictional data.

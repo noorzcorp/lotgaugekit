@@ -1,0 +1,5 @@
+id,type,supplier,target,month,lot,incoming,rejected,category,count,issue,cause,remedy,role,due,status,verification
+"s0","Supplier","Cedar","1000","","","","","","","","","","","","",""
+"s7","Lot","Cedar","","2026-04","Batch 4","10000","10","","","","","","","","",""
+"s8","Occurrence","Cedar","","2026-04","","","","Scratch","10","","","","","","",""
+"s39","Action","Cedar","","2026-04","","","","","","Scratch / Batch 4","Tray wear","Replace insert","Quality lead","2026-05-12","Verified","Checked next two lots"

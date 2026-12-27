@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Incoming inspection training and supplier PPM examples | LotGaugeKit</title>
+<meta name="description" content="Practice incoming inspection, compare supplier PPM, trace corrective actions and verify backups with free synthetic CSV and JSON examples for LotGaugeKit.">
+<link rel="canonical" href="https://noorzcorp.github.io/lotgaugekit/guide/">
+<meta property="og:title" content="LotGaugeKit · Incoming inspection practice">
+<meta property="og:description" content="Seven manufacturing exercises with worked answers and downloadable inspection records.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://noorzcorp.github.io/lotgaugekit/guide/">
+<meta property="og:image" content="https://noorzcorp.github.io/lotgaugekit/dashboard.png">
+<link rel="stylesheet" href="guide.css">
+<script src="guide.js" defer></script>
+</head>
+<body>
+<header><nav aria-label="Guide"><a class="brand" href="../"><span aria-hidden="true">◈</span> LotGaugeKit</a><a href="#practice">Exercises</a><a href="#files">Files</a><a href="#help">Help</a></nav></header>
+<main>
+<section class="hero">
+<div><p class="eyebrow">FIELD GUIDE &nbsp; / &nbsp; INCOMING INSPECTION</p>
+<h1>Did April meet<br>the quality target?</h1>
+<p>Review 37,500 incoming units across three suppliers. See how two extra rejects change the decision, then trace an issue from lot to corrective action.</p>
+<a class="primary" href="../">Open LotGaugeKit <span aria-hidden="true">↗</span></a>
+<p class="small">Choose <strong>Explore sample</strong> in the app. No sign-up or import needed.</p></div>
+<div class="panel">
+<p class="eyebrow">APRIL 2026 &nbsp; / &nbsp; SYNTHETIC LOTS</p>
+<h2 id="result">1,040 PPM</h2>
+<div class="track"><progress value="39" max="75" aria-label="Rejected units out of 75 on the chart"></progress><i aria-hidden="true"></i></div>
+<p class="small">Target 1,000 parts per million · 37 whole rejects allowed</p>
+<label for="rejects">Try a different reject count</label>
+<input type="range" min="0" max="75" value="39" id="rejects" disabled>
+<div class="row"><output for="rejects" id="decision">39 rejected · 2 over target</output><button id="reset" disabled>Reset</button></div>
+<noscript>The example stays at 39 rejects without JavaScript.</noscript>
+</div></section>
+<section id="practice">
+<p class="eyebrow">01 / PRACTICE</p>
+<h2>Seven checks for a supplier review</h2>
+<p>Use synthetic data only. Start each exercise in <strong>Explore sample</strong> with <strong>Reset filters</strong>. Predict the answer before opening each check. Print this page to keep the worked answers.</p>
+<details open><summary>01 &nbsp; Decide whether April passed</summary>
+<p>In Overview set From and Through to April 2026. Leave all suppliers selected and the target at 1,000 PPM. Would a displayed 0.1% settle the question?</p>
+<p><strong>April exceeded the target.</strong> Divide 39 by 37,500 and multiply by one million to get 1,040 PPM. The allowance is 37.5 rounded down to 37. Reducing rejects to 38 still misses the target. Try 37 above.</p></details>
+<details><summary>02 &nbsp; Spot deterioration at one supplier</summary>
+<p>Choose Cedar in Overview. Compare February and March 2026 on the monthly chart.</p>
+<p><strong>1,400 → 1,700 PPM.</strong> Rejects rose from 14 to 17 at the same volume of 10,000. Review Batch 3 before attributing a cause.</p></details>
+<details><summary>03 &nbsp; Compare suppliers fairly</summary>
+<p>Filter to April 2026. Expand the supplier bars. Which supplier had the most rejects? Which missed its own target?</p>
+<p><strong>Reed had 16 rejects in 15,000 units</strong> (1,066.67 PPM). Quartz had 13 in 12,500 (1,040 PPM). Cedar had 10 in 10,000 (1,000 PPM). All met their individual targets of 1,400, 1,200 and 1,000 respectively. The stricter combined target was missed. Use summed counts for the overall rate.</p></details>
+<details><summary>04 &nbsp; Choose a Pareto investigation</summary>
+<p>Filter to April 2026 and open Pareto. Which two categories explain most logged occurrences?</p>
+<p><strong>Scratch and Burr account for 18 of 24, or 75%.</strong> The remaining six are dents. Occurrences and rejected units measure different things. Treat a reduction as a scenario until subsequent inspections confirm it.</p></details>
+<details><summary>05 &nbsp; Set an annual reject budget</summary>
+<p>Open Annual plan. Use 2025 as baseline with 450,000 forecast units and a 20% rate reduction.</p>
+<p><strong>159 rejects remain in the plan.</strong> The 540 baseline rejects equal 1,200 PPM. A 960 PPM target permits 432 rejects. Subtract 273 recorded through June 2026. Check that all months are complete before using a real baseline.</p></details>
+<details><summary>06 &nbsp; Trace a corrective action</summary>
+<p>Search Records for <strong>Pin-2025-05</strong>. Compare the lot with the matching issue and look for evidence of effectiveness.</p>
+<p><strong>Quartz recorded 17 rejects in 12,500 units.</strong> The action names tool wear and a tool change interval. The verification records three consecutive lots passing a gauge check. Matching text helps locate evidence but does not enforce a database relationship.</p></details>
+<details><summary>07 &nbsp; Rehearse backup recovery safely</summary>
+<p>Stay in <strong>Explore sample</strong>. Confirm the header says <strong>Return to my data</strong>. In Records, search for one lot and choose Backup JSON. Clear the search. Restore that file only if the prompt explicitly says <strong>sample</strong> and the result is 113 records. Otherwise cancel.</p>
+<p><strong>All 113 records return.</strong> Reset filters and check 675,000 incoming and 813 rejected (1,204.44 PPM). Choose Return to my data to discard sample changes. JSON replaces the dataset. Never practice on live records.</p></details>
+</section>
+<section id="files"><p class="eyebrow">02 / DOWNLOADS</p><h2>Practice files and templates</h2>
+<p>These files contain fictional records. Use a fresh, empty local installation for CSV practice. CSV adds rows and rejects duplicates. Import spreadsheet columns as text.</p>
+<div class="files"><a href="starter.csv" download>Worked CSV <span>4 rows · one of each record type</span></a><a href="blank.csv" download>Blank CSV template <span>Header only · add rows before import</span></a><a href="practice.csv" download>Full practice CSV <span>113 rows · import into empty storage</span></a><a href="practice.json" download>Practice JSON <span>113 records · replaces the dataset</span></a></div>
+<p><strong>Offline setup.</strong> <a href="https://github.com/noorzcorp/lotgaugekit/releases/latest">Download the app and checksum</a>. Verify and extract the ZIP. In the lotgaugekit folder run <code>python3 -m http.server 8734 --bind 127.0.0.1</code> with Python 3. Open <code>http://127.0.0.1:8734/</code> and test an offline reload. Keep the same browser, host and port. Save backups outside the served folder.</p>
+<details><summary>View the dashboard example</summary><img src="../dashboard.png" loading="lazy" alt="Version 1.1.0 sample dashboard showing 675,000 incoming units and quarterly PPM trends"></details>
+</section>
+<section id="help"><p class="eyebrow">03 / FEEDBACK</p><h2>Could you reproduce the result?</h2>
+<p>Try one exercise without help. Note the first unclear step, what you expected and what appeared. You can keep this note offline or <a href="https://github.com/noorzcorp/lotgaugekit/issues/new?template=practice.md">share voluntary feedback on GitHub</a>. Issues are public under your GitHub identity. Use the exercise number and synthetic values only. Omit names, attachments, private records and customer information.</p>
+<p><a href="https://github.com/noorzcorp/lotgaugekit/security/policy">Report security concerns privately</a>. The guide uses no analytics or forms. GitHub may log requests. Browser storage and exports are unencrypted. Use a dedicated trusted origin for your own inspections.</p>
+</section></main>
+<footer>NoorzCorp · MIT · <a href="https://github.com/noorzcorp/lotgaugekit">Source and calculations</a></footer>
+</body></html>
