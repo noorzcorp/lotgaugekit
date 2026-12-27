@@ -1,0 +1,25 @@
+name: Offline browser and practice data
+on:
+  push:
+    branches: [main]
+    paths: ['*.js', '*.html', '*.css', 'guide/**', '.github/workflows/browser.yml']
+  pull_request:
+    paths: ['*.js', '*.html', '*.css', 'guide/**', '.github/workflows/browser.yml']
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify the seven worked examples
+        run: node guide/check.cjs
+      - name: Run the offline workflow with the runner's Chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/qa" --no-audit --no-fund --ignore-scripts playwright@1.66.1
+          export NODE_PATH="$RUNNER_TEMP/qa/node_modules"
+          export CHROMIUM="$(command -v google-chrome)"
+          node browser-test.js
