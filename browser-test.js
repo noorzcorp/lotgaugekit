@@ -11,6 +11,8 @@ const { [engine]: browserType } = require("playwright"),
       ["index.html", "text/html"], ["style.css", "text/css"],
       ["core.js", "text/javascript"], ["app.js", "text/javascript"],
       ["sw.js", "text/javascript"],
+      ["practice.html", "text/html"], ["practice.css", "text/css"],
+      ["practice.js", "text/javascript"],
     ]);
     if (!types.has(file)) return res.writeHead(404).end();
     res.setHeader("Content-Type", types.get(file) + "; charset=utf-8");
@@ -126,6 +128,15 @@ const { [engine]: browserType } = require("playwright"),
     await click("Save");
     await p.reload();
     assert.match(await body(), /10,000 PPM/);
+    await p.locator("#review summary").click();
+    await p.evaluate(() => {
+      window.print = () => { window.printed = document.querySelector("#sheet").textContent; };
+    });
+    await click("Print these totals");
+    const report = await p.evaluate(() => window.printed);
+    assert.match(report, /10,000 PPM/);
+    assert.doesNotMatch(report, /Test/);
+    assert.equal(await p.locator("#sheet").textContent(), "");
     await click("Records");
     const ids = () => p.locator("article p:nth-child(3)").allTextContents();
     const a = await ids();
@@ -232,6 +243,31 @@ const { [engine]: browserType } = require("playwright"),
     }
     await p.keyboard.press("Tab");
     assert(await p.evaluate(() => document.activeElement !== document.body));
+    // A practice visit must work offline without even reading the saved dataset.
+    const beforePractice = await p.evaluate(k => localStorage.getItem(k), key);
+    await p.addInitScript(() => {
+      if (!location.pathname.endsWith("/practice.html")) return;
+      for (const name of ["localStorage", "sessionStorage", "indexedDB"]) {
+        Object.defineProperty(window, name, { get() {
+          window.storageAttempt = name;
+          throw Error("Unexpected storage access");
+        } });
+      }
+    });
+    await p.getByRole("link", { name: /five-minute/ }).click();
+    await click("Keep 42");
+    assert.match(await body(), /printed reference/);
+    await click("Restore 00042");
+    assert.equal(await p.locator("#lot").textContent(), "00042");
+    await click("1,100 PPM");
+    await click("1,040 PPM");
+    await click("Check for a duplicate");
+    assert.match(await body(), /Duplicate blocked/);
+    await click("Start over");
+    assert.equal(await p.locator("#lot").textContent(), "42");
+    assert.equal(await p.evaluate(() => window.storageAttempt), undefined);
+    await p.goto(url);
+    assert.equal(await p.evaluate(k => localStorage.getItem(k), key), beforePractice);
     assert.deepEqual(errors, []);
     console.log(engine + " offline workflow passed");
   } finally {

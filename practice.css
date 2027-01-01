@@ -1,0 +1,37 @@
+* { box-sizing:border-box }
+body { margin:0; background:#f1f4f1; color:#102e38; font:17px/1.5 system-ui,sans-serif }
+header { background:#102c38; color:white }
+header div,main { width:min(90%,900px); margin:auto }
+header div,footer { display:flex; gap:18px; align-items:center; justify-content:space-between; padding:19px 0 }
+header a,#choices a { color:#a1efe1; text-underline-offset:4px }
+main { padding:clamp(24px,5vw,48px) 0 }
+h1,h2 { line-height:1.12; letter-spacing:-.035em; margin:10px 0 16px }
+h1 { font-size:clamp(32px,5vw,50px) }
+p { max-width:68ch; margin:0 0 15px }
+.stamp { text-transform:uppercase; font:700 13px/1.5 ui-monospace,monospace; letter-spacing:.07em; color:#006657 }
+.papers { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:24px 0 16px }
+section { background:white; padding:clamp(18px,3vw,30px); border:1px solid #cbd7d3; border-radius:12px }
+.papers section:first-child { background:#fff7de; border:1px dashed #a88d4e }
+.papers h2 { font:700 clamp(28px,4vw,40px)/1.2 ui-monospace,monospace }
+table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums }
+th,td { text-align:right; border-bottom:1px solid #dae3e0; padding:4px 0 }
+th:first-child { text-align:left }
+#lot { color:#914214 }
+#task { background:#103642; color:white }
+#step { color:#9debd6 }
+#choices { display:flex; flex-wrap:wrap; gap:10px }
+button { cursor:pointer; border:none; border-radius:7px; background:#d9f9ed; color:#15373b; font:inherit; font-weight:650; padding:12px 16px }
+button:hover { background:#9debd6 }
+:focus-visible { outline:3px solid #f3aa3d; outline-offset:4px }
+#feedback:not(:empty) { margin:18px 0 0; max-width:72ch }
+#feedback:empty { margin:0 }
+footer { font-size:15px; color:#415b61; flex-wrap:wrap }
+footer button { background:white; border:1px solid #82979a }
+footer button:focus-visible { outline-color:#006657 }
+@media(max-width:650px) {
+  .papers { grid-template-columns:1fr }
+  header div { font-size:14px; gap:8px }
+  #choices button { flex:auto }
+  table { font-size:15px }
+}
+@media print { header,button,footer { display:none } #task,#step { color:black; background:white } }

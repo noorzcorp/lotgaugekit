@@ -67,9 +67,11 @@ let page = "Overview",
   locked = false;
 const excluded = new Set();
 window.addEventListener("storage", (event) => {
-  if (!demo && (event.key === key || event.key === null))
+  if (!demo && (event.key === key || event.key === null)) {
+    clearReview();
     $("error").textContent =
       "Storage changed in another tab. Reload before continuing.";
+  }
 });
 function sample() {
   const data = [];
@@ -537,7 +539,42 @@ function planner(lots) {
   choose();
 }
 
+function clearReview() {
+  $("sheet").replaceChildren();
+  const preview = $("review");
+  if (preview) preview.open = false;
+}
+function review(lots, n, r, t, start, end) {
+  const box = el(view, "details");
+  box.id = "review";
+  el(box, "summary", "Preview a name-free inspection report");
+  el(box, "p", "Only the figures below will print. Small groups may still be identifiable. Disable browser headers and footers and check the print destination.");
+  const preview = el(box, "article");
+  const suppliers = new Set(lots.map(a => a.supplier)).size;
+  // Build from an allowlist. Never copy tables, filters or raw record text.
+  el(preview, "h2", "Incoming inspection · " + (demo ? "synthetic sample" : "filtered totals"));
+  el(preview, "p", (start || "First period") + " to " + (end || "last period") +
+    " · " + suppliers + (suppliers === 1 ? " supplier" : " suppliers") +
+    " · " + lots.length + (lots.length === 1 ? " lot" : " lots"));
+  el(preview, "p", fmt(r) + " rejected out of " + fmt(n) + " incoming");
+  el(preview, "p", "Overall target " + fmt(t) + " PPM");
+  el(preview, "strong", summary(n, r, t));
+  el(preview, "p", "Each unit counts equally. Fractional allowances round down.");
+  button(box, "Print these totals", () => {
+    try {
+      if (!demo) check(localStorage.getItem(key) === snapshot,
+        "Storage changed elsewhere. Reload before printing.");
+      $("sheet").replaceChildren(preview.cloneNode(true));
+      window.print();
+    } catch (e) {
+      $("error").textContent = e.message;
+    } finally {
+      $("sheet").replaceChildren();
+    }
+  });
+}
 function render() {
+  clearReview();
   view.replaceChildren();
   $("error").textContent = "";
   $("state").textContent = demo
@@ -634,6 +671,7 @@ function render() {
     ]);
     el(view, "p", "Actual · " + summary(n, r, t)).className =
       metrics(n, r, t).excess ? "verdict over" : "verdict";
+    if (page === "Overview") review(lots, n, r, t, start, end);
     if (page === "Scenarios") {
       el(
         view,

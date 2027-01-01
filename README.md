@@ -6,7 +6,11 @@ LotGaugeKit is an offline incoming inspection tool for manufacturing quality tea
 
 **[Practice a supplier review](https://noorzcorp.github.io/lotgaugekit/guide/)** with seven worked examples, a target calculator and [downloadable CSV and JSON files](https://noorzcorp.github.io/lotgaugekit/guide/#files). These optional materials are hosted separately from the 1.2.0 ZIP.
 
-**[Try your first CSV import](https://noorzcorp.github.io/lotgaugekit/guide/#delivery)** with two deliveries from Cedar. Check that the lot on the packing slip still reads `00042` after import.
+**[Take the five-minute receiving challenge](https://noorzcorp.github.io/lotgaugekit/practice.html)**. A packing slip says `00042`. The spreadsheet says `42`. Can both files give the same supplier PPM? No installation or upload needed. The exercise uses fictional data in memory and never opens your saved inspections.
+
+**[Repeat it with real CSV files](https://noorzcorp.github.io/lotgaugekit/guide/#delivery)** on an empty installation. The challenge and name-free print preview are on main and the hosted site. The original 1.2.0 download predates them.
+
+On main, select the supplier and months in **Overview**, then open **Preview a name-free inspection report**. Check the totals and choose **Print these totals**. The report omits supplier names, lot references and notes. Quantities and dates can still be sensitive. Check browser headers and the printer destination before printing.
 
 Choose **Explore sample** to try synthetic data. Use a dedicated local installation for your own records. The hosted demo shares browser storage with other pages on the same origin.
 

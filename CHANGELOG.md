@@ -1,3 +1,8 @@
+# Unreleased · main r4
+
+- Try the Cedar receiving challenge without opening any stored inspection records. Launch it directly from the application or open practice.html in a current source copy.
+- Preview and print a filtered inspection summary without names, references or free text. Review the figures for sensitivity before sharing.
+
 # Unreleased · main r3
 
 - CSV imports show how many records were added and how many are now stored. Previously, adding one row to four records reported five imported.

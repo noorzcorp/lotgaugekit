@@ -267,6 +267,20 @@ dialog::backdrop {
 [hidden] {
   display: none !important;
 }
+.learn {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  padding-top: 16px;
+}
+.learn a { color: var(--accent); font-weight: 600; text-underline-offset: 4px; }
+@media print {
+  body > :not(#sheet), dialog { display: none !important; }
+  body { background: white; color: black; }
+  #sheet[hidden] { display: block !important; }
+  #sheet:empty::before { content: "For a report, open Overview, preview the name-free inspection report and choose Print these totals."; }
+  #sheet article { background: white; border: 0; padding: 0; }
+}
 @media (max-width: 520px) {
   nav button {
     flex: 1 1 40%;
