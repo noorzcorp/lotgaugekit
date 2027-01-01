@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Cedar inspection worksheet · Latihan pemeriksaan Cedar</title>
+<meta name="description" content="A printable bilingual exercise in incoming inspection, spreadsheet traceability and supplier PPM. English and Bahasa Melayu with worked answers.">
+<link rel="canonical" href="https://noorzcorp.github.io/lotgaugekit/cedar.html">
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:50rem;padding:4%;background:#f5f7f4;color:#112f39;font:17px/1.5 system-ui,sans-serif}
+header,footer{display:flex;gap:1em;justify-content:space-between;flex-wrap:wrap;font-size:.9em}
+a,summary{color:#006056;font-weight:650}h1,h2{line-height:1.14;letter-spacing:-.03em}h1{font-size:clamp(1.8rem,5vw,2.6rem)}
+section{margin:1.7em 0;background:white;padding:clamp(1em,4vw,2em);border-radius:12px;border-top:5px solid #00675e}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:.45em .1em;border-bottom:1px solid #bed1ce}th:first-child{text-align:left}tr:last-child{background:#fff4d4}
+ol{padding-left:1.3em}li{padding:.7em 0 1.5em;border-bottom:1px dashed #718488}summary{cursor:pointer;padding:1em 0}
+:focus-visible{outline:3px solid #b45309}footer{border-top:1px solid #acc;margin-top:2em;padding-top:1em}
+@media print{header,footer,summary{display:none}body{background:white;font-size:11pt;padding:0}#ms,#key:has(details[open]){break-before:page}#key:not(:has(details[open])){display:none}section{margin:0;padding:0}details{break-inside:avoid}h2:has(+details:not([open])),details:not([open]){display:none}}
+</style>
+<header><strong>◈ LotGaugeKit · Cedar</strong><a href="#ms" lang="ms">Bahasa Melayu</a><a href="#key">Answer key / Jawapan</a></header>
+<main>
+<section>
+<h1>What happened to the zeros?</h1>
+<p>April, receiving desk. Cedar’s second packing slip reads <strong>00042</strong>. A spreadsheet shows the log below. Every incoming unit was inspected. The April target is 1,000 rejected units per million (PPM).</p>
+<table aria-label="April log"><tr><th>Lot</th><th>Incoming</th><th>Rejected</th></tr><tr><th>Batch 4</th><td>10,000</td><td>10</td></tr><tr><th>42</th><td>2,500</td><td>3</td></tr></table>
+<ol><li>Which reference should appear in the log? How would you prevent this change?</li>
+<li>The shift lead reports 1,100 PPM. Check the calculation. How many whole rejects were allowed?</li>
+<li>The same file arrives again. What should you verify before entering another delivery?</li>
+<li>For the handover, explain whether the April figure alone tells you to release this pallet.</li></ol>
+<p>Fictional records. Work on paper. Print this page alone to hide the answers.</p>
+</section>
+<section id="ms" lang="ms">
+<h2>Ke mana hilangnya angka sifar?</h2>
+<p>Di bahagian penerimaan pada bulan April, slip pembungkusan kedua daripada Cedar menunjukkan nombor lot <strong>00042</strong>. Rekod dalam hamparan elektronik ditunjukkan di bawah. Semua unit yang diterima telah diperiksa. Sasaran bulan April ialah 1,000 unit ditolak bagi setiap sejuta unit (PPM).</p>
+<table aria-label="Rekod April"><tr><th>Lot</th><th>Diterima</th><th>Ditolak</th></tr><tr><th>Batch 4</th><td>10,000</td><td>10</td></tr><tr><th>42</th><td>2,500</td><td>3</td></tr></table>
+<ol><li>Nombor lot manakah yang perlu direkodkan? Bagaimanakah anda boleh mengelakkan perubahan ini?</li>
+<li>Ketua syif melaporkan 1,100 PPM. Semak pengiraan itu. Berapa unit boleh ditolak tanpa melebihi sasaran?</li>
+<li>Fail yang sama diterima sekali lagi. Apakah yang perlu disemak sebelum merekodkan penghantaran baharu?</li>
+<li>Semasa serah tugas, jelaskan sama ada kadar bulan April sahaja cukup untuk menentukan pelepasan palet ini.</li></ol>
+<p>Semua rekod ialah rekaan. Jawab di atas kertas. Cetak halaman ini sahaja untuk menyembunyikan jawapan.</p>
+</section>
+<div id="key">
+<h2>Shift handover · <span lang="ms">Serah tugas</span></h2>
+<details><summary>Show answers / <span lang="ms">Lihat jawapan</span></summary>
+<p><strong>00042.</strong> Check the slip. Import the lot column as text. In our Excel test, both 42 and 00042 gave the same monthly result. The total cannot verify identity.</p>
+<p><strong>13 ÷ 12,500 × 1,000,000 = 1,040 PPM.</strong> Averaging 1,000 and 1,200 gives both lots equal weight. The first lot is four times larger. The limit is 12.5 units, so 12 whole units fit. Cedar is one over.</p>
+<p>Compare the slip and existing lot before counting a second receipt. A resent file adds no units. Apply the agreed lot acceptance criteria separately.</p>
+<div lang="ms"><p><strong>00042.</strong> Semak slip asal. Import lajur nombor lot sebagai teks. Dalam ujian Excel kami, 42 dan 00042 menghasilkan kadar bulanan yang sama. Jumlah itu tidak dapat mengesahkan identiti lot.</p>
+<p><strong>13 ÷ 12,500 × 1,000,000 = 1,040 PPM.</strong> Purata mudah bagi 1,000 dan 1,200 memberikan pemberat yang sama kepada kedua-dua lot. Lot pertama empat kali lebih besar. Had 12.5 unit membenarkan 12 unit penuh ditolak. Cedar melebihi had sebanyak satu unit.</p>
+<p>Bandingkan slip dengan rekod lot sedia ada. Fail yang dihantar semula tidak menambah bilangan unit. Gunakan kriteria penerimaan lot yang dipersetujui untuk menentukan pelepasan palet.</p></div>
+</details></div></main>
+<footer>NoorzCorp · MIT · Fictional training case / <span lang="ms">Latihan rekaan</span></footer>
+</html>

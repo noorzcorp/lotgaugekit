@@ -4,6 +4,8 @@ header { background:#102c38; color:white }
 header div,main { width:min(90%,900px); margin:auto }
 header div,footer { display:flex; gap:18px; align-items:center; justify-content:space-between; padding:19px 0 }
 header a,#choices a { color:#a1efe1; text-underline-offset:4px }
+.links a {color:#006056; text-underline-offset:4px}
+.links {font-size:15px}
 main { padding:clamp(24px,5vw,48px) 0 }
 h1,h2 { line-height:1.12; letter-spacing:-.035em; margin:10px 0 16px }
 h1 { font-size:clamp(32px,5vw,50px) }

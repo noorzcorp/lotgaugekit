@@ -1,7 +1,7 @@
 const prefix = "lotgaugekit-" + self.registration.scope + "-",
-  cacheName = prefix + "1.2.0-r4";
+  cacheName = prefix + "1.2.0-r5";
 const urls = ["./", "index.html", "style.css", "app.js", "core.js",
-  "practice.html", "practice.css", "practice.js"].map(
+  "practice.html", "practice-ms.html", "cedar.html", "practice.css", "practice.js"].map(
   (x) => new URL(x, self.registration.scope).href,
 );
 self.addEventListener("install", (e) =>

@@ -1,5 +1,9 @@
 # LotGaugeKit
 
+[English challenge](https://noorzcorp.github.io/lotgaugekit/practice.html) · [Latihan Bahasa Melayu](https://noorzcorp.github.io/lotgaugekit/practice-ms.html) · [Printable case and answer key](https://noorzcorp.github.io/lotgaugekit/cedar.html)
+
+For a shift briefing, download the worksheet from either challenge. Open the saved HTML file offline. Print just the English or Malay page for participants. Expand the answer key before printing it for the facilitator. To report a confusing step, use only the language, step number and fictional values in the [public feedback form](https://github.com/noorzcorp/lotgaugekit/issues/new?template=practice.md). No personal or workplace details.
+
 LotGaugeKit is an offline incoming inspection tool for manufacturing quality teams. Compare supplier quality in defective parts per million (PPM), use Pareto analysis to rank defect categories and track corrective actions. Inspection records stay in your browser.
 
 [Try the live demo](https://noorzcorp.github.io/lotgaugekit/) · [Download LotGaugeKit 1.2.0 and checksums](https://github.com/noorzcorp/lotgaugekit/releases/tag/v1.2.0) · MIT

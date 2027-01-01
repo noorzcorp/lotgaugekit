@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Cabaran PPM pembekal dalam lima minit · LotGaugeKit</title>
+<meta name="description" content="Kesan kesilapan nombor lot dan kira PPM pembekal bagi dua lot. Latihan lima minit dengan data rekaan.">
+<link rel="canonical" href="https://noorzcorp.github.io/lotgaugekit/practice-ms.html">
+<link rel="alternate" hreflang="en" href="https://noorzcorp.github.io/lotgaugekit/practice.html">
+<link rel="alternate" hreflang="ms" href="https://noorzcorp.github.io/lotgaugekit/practice-ms.html">
+<meta property="og:title" content="Ke mana hilangnya angka sifar? · LotGaugeKit">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://noorzcorp.github.io/lotgaugekit/cedar-preview.png">
+<meta property="og:url" content="https://noorzcorp.github.io/lotgaugekit/practice-ms.html">
+<link rel="stylesheet" href="practice.css">
+<script src="core.js" defer></script>
+<script src="practice.js" defer></script>
+</head>
+<body>
+<header><div><strong>◈ LotGaugeKit</strong><a href="practice.html" lang="en">English</a></div></header>
+<main>
+<p class="stamp">Penerimaan barang &nbsp; / &nbsp; 5 minit</p>
+<h1>Bolehkah palet kedua dilepaskan?</h1>
+<p>Nombor lot dalam rekod April berbeza daripada nombor pada slip pembungkusan Cedar. Semak nombor itu sebelum mengesahkan laporan bulanan.</p>
+<div class="papers">
+<section aria-label="Slip pembungkusan">
+<p class="stamp">Slip pembungkusan &nbsp; / &nbsp; Cedar</p>
+<h2>Lot 00042</h2>
+<p>2,500 diterima &nbsp; · &nbsp; 3 ditolak</p>
+</section>
+<section aria-label="Rekod penerimaan">
+<p class="stamp">Rekod April &nbsp; / &nbsp; Sasaran 1,000 PPM</p>
+<table>
+<thead><tr><th>Lot</th><th>Diterima</th><th>Ditolak</th></tr></thead>
+<tbody><tr><th>Batch 4</th><td>10,000</td><td>10</td></tr>
+<tr><th id="lot">42</th><td>2,500</td><td>3</td></tr></tbody>
+</table>
+</section>
+</div>
+<section id="task" aria-labelledby="question">
+<p id="step" class="stamp"></p>
+<h2 id="question" tabindex="-1">Nombor lot manakah yang perlu direkodkan?</h2>
+<noscript>Aktifkan JavaScript atau gunakan lembaran latihan.</noscript>
+<div id="choices"></div>
+<p id="feedback" role="status"></p>
+</section>
+<footer><button id="reset">Mula semula</button><span>Semua lot ialah rekaan. Halaman ini tidak membaca rekod simpanan anda. Muat semula untuk bermula semula.</span></footer>
+<p class="links"><a href="cedar.html" download>Muat turun lembaran latihan</a> · <a href="guide/#delivery" lang="en">CSV walkthrough</a></p>
+</main>
+</body></html>

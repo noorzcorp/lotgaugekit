@@ -13,6 +13,7 @@ const { [engine]: browserType } = require("playwright"),
       ["sw.js", "text/javascript"],
       ["practice.html", "text/html"], ["practice.css", "text/css"],
       ["practice.js", "text/javascript"],
+      ["practice-ms.html", "text/html"], ["cedar.html", "text/html"],
     ]);
     if (!types.has(file)) return res.writeHead(404).end();
     res.setHeader("Content-Type", types.get(file) + "; charset=utf-8");
@@ -246,7 +247,7 @@ const { [engine]: browserType } = require("playwright"),
     // A practice visit must work offline without even reading the saved dataset.
     const beforePractice = await p.evaluate(k => localStorage.getItem(k), key);
     await p.addInitScript(() => {
-      if (!location.pathname.endsWith("/practice.html")) return;
+      if (!/\/practice(-ms)?\.html$/.test(location.pathname)) return;
       for (const name of ["localStorage", "sessionStorage", "indexedDB"]) {
         Object.defineProperty(window, name, { get() {
           window.storageAttempt = name;
@@ -266,6 +267,14 @@ const { [engine]: browserType } = require("playwright"),
     await click("Start over");
     assert.equal(await p.locator("#lot").textContent(), "42");
     assert.equal(await p.evaluate(() => window.storageAttempt), undefined);
+    await p.getByRole("link", { name: "Bahasa Melayu" }).click();
+    await click("Pulihkan 00042");
+    await click("1,040 PPM");
+    await click("Semak rekod pendua");
+    assert.match(await body(), /Rekod pendua disekat/);
+    assert.equal(await p.evaluate(() => window.storageAttempt), undefined);
+    await p.goto(url + "cedar.html");
+    assert.match(await body(), /Ke mana hilangnya angka sifar/);
     await p.goto(url);
     assert.equal(await p.evaluate(k => localStorage.getItem(k), key), beforePractice);
     assert.deepEqual(errors, []);
