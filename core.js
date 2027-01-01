@@ -140,10 +140,16 @@ function parseCSV(s, existing = []) {
     .replace(/^\uFEFF/, "")
     .replace(/(?:\r?\n)+$/, "")
     .split(/\r?\n/);
+  const header = lines.shift();
+  check(!/[;\t]/.test(header), "Use commas between CSV columns, not tabs or semicolons");
+  // Exporters can quote any column name. The fixed names contain no commas.
+  const names = header.split(",");
   check(
-    lines.shift() === columns.join(",") && lines.length,
-    "Use the exported CSV header and include records",
+    names.length === columns.length &&
+      columns.every((k, i) => names[i] === k || names[i] === '"' + k + '"'),
+    "Use the exported CSV column names in their original order",
   );
+  check(lines.length, "Add at least one record below the CSV header");
   check(lines.length + existing.length <= 5000, "Merge exceeds 5,000 records");
   const added = lines.map((line, i) => {
       const row = {},

@@ -355,11 +355,12 @@ function manage() {
       const json = /\.json$/i.test(file.name);
       check(json || /\.csv$/i.test(file.name), "Select a CSV or JSON file");
       const next = json ? restore(s) : [...rows, ...parseCSV(s, rows)];
+      const imported = json ? next.length : next.length - rows.length;
       if (
         confirm(
           (json ? (locked && !demo ? "Replace unreadable storage (recover raw data first)" :
             "Replace all " + rows.length + " records") :
-            "Add " + (next.length - rows.length) + " CSV records") +
+            "Add " + imported + (imported === 1 ? " CSV record" : " CSV records")) +
             " in " +
             (demo ? "sample" : "your data") +
             "? Result: " +
@@ -368,7 +369,9 @@ function manage() {
         )
       ) {
         save(next, json && snapshot !== null);
-        $("error").textContent = "Imported " + next.length + " records.";
+          $("error").textContent = "Imported " + imported +
+            (imported === 1 ? " record." : " records.") +
+            (json ? "" : " Total records: " + next.length + ".");
       }
     } catch (e) {
       $("error").textContent =

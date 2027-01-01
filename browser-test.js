@@ -169,6 +169,14 @@ const { [engine]: browserType } = require("playwright"),
       await upload(name, buffer);
       await p.getByText(/Imported 2/).waitFor();
       assert.deepEqual(await ids(), a);
+      if (name === "x.csv") {
+        const lot = JSON.parse(json).rows.find(x => x.type === "Lot");
+        const extra = require("./core").csv([{ ...lot, id: "rcv-042", lot: "00042" }]);
+        p.once("dialog", d => d.accept());
+        await upload("delivery.csv", Buffer.from(extra));
+        await p.getByText("Imported 1 record. Total records: 3.", { exact: true }).waitFor();
+        assert.equal(JSON.parse(await download("Backup JSON")).rows[2].lot, "00042");
+      }
     }
     await p.reload();
     assert.match(await body(), /20,000 PPM/);

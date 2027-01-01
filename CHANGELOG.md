@@ -1,3 +1,9 @@
+# Unreleased · main r3
+
+- CSV imports show how many records were added and how many are now stored. Previously, adding one row to four records reported five imported.
+- Accept quoted CSV column names in the original order. Give specific instructions for tab or semicolon separators and header-only files.
+- Practice receiving a second delivery with a zero-padded lot reference. Both practice files also work with the original 1.2.0 release.
+
 # 1.2.0 · 2026-12-27
 
 - Refresh the application files during worker installation so a browser with cached older assets can upgrade offline storage consistently.

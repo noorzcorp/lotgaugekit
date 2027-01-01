@@ -103,6 +103,17 @@ test("unsupported backup and invalid dates", () => {
   assert.throws(() => c.restore(JSON.stringify({version: 2, rows})));
   assert.throws(() => c.validate([rows[0], {...rows[1], month: "2026-13"}]));
 });
+test("spreadsheet headers allow quoting but preserve the exact column order", () => {
+  const [header, ...data] = c.csv(rows).split("\r\n");
+  const read = h => c.parseCSV("\uFEFF" + [h, ...data].join("\n"));
+  eq(read(header.split(",").map(k => '"' + k + '"').join(",")), rows);
+  eq(read(header.replace("lot,", '"lot",')), rows);
+  for (const bad of ['"id,type"', 'type,id', 'id,"type', 'id,id', 'id,Type'])
+    assert.throws(() => read(header.replace("id,type", bad)), /column names/);
+  for (const separator of [";", "\t"])
+    assert.throws(() => read(header.replaceAll(",", separator)), /commas/);
+  assert.throws(() => c.parseCSV(header), /at least one/);
+});
 test("incremental CSV uses saved suppliers and rejects duplicates", () => {
   eq(c.parseCSV(c.csv(rows.slice(1)), [rows[0]]), rows.slice(1));
   assert.throws(() => c.parseCSV(c.csv(rows.slice(1)), rows), /CSV line 2/);

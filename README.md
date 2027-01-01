@@ -6,6 +6,8 @@ LotGaugeKit is an offline incoming inspection tool for manufacturing quality tea
 
 **[Practice a supplier review](https://noorzcorp.github.io/lotgaugekit/guide/)** with seven worked examples, a target calculator and [downloadable CSV and JSON files](https://noorzcorp.github.io/lotgaugekit/guide/#files). These optional materials are hosted separately from the 1.2.0 ZIP.
 
+**[Try your first CSV import](https://noorzcorp.github.io/lotgaugekit/guide/#delivery)** with two deliveries from Cedar. Check that the lot on the packing slip still reads `00042` after import.
+
 Choose **Explore sample** to try synthetic data. Use a dedicated local installation for your own records. The hosted demo shares browser storage with other pages on the same origin.
 
 ![Synthetic incoming quality dashboard in 1.1.0 with quarterly and supplier comparisons](dashboard.png)
