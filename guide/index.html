@@ -36,7 +36,7 @@
 <noscript>The example stays at 39 rejects without JavaScript.</noscript>
 </div></section>
 <section id="practice">
-<p><strong>First CSV import</strong> · <a href="#delivery">The packing slip says 00042. What did the spreadsheet save?</a> Add one delivery and check the lot reference.</p>
+<p><strong>Five minutes</strong> · <a href="../practice.html">Take the receiving challenge</a> with fictional lots and no installation. Then <a href="#delivery">repeat the check with CSV files</a>.</p>
 <p><strong>Supplier mix experiment</strong> · <a href="mix.html">How can both suppliers improve while overall PPM rises?</a> Change the order split and download the four lots.</p>
 <p class="eyebrow">01 / PRACTICE</p>
 <h2>Seven checks for a supplier review</h2>
@@ -72,6 +72,7 @@
 <section id="delivery">
 <p class="eyebrow">03 / RECEIVING DESK</p>
 <h2>One more delivery from Cedar</h2>
+<p><a href="../practice.html">Start with the isolated practice page</a> if you have records in your browser. It uses only built-in examples. Follow the steps below for the optional file exercise.</p>
 <p>The packing slip reads <strong>00042</strong>. A spreadsheet may turn that into <strong>42</strong>. The reject rate will look right either way. Can you still trace the shipment?</p>
 <p>Use a separate, empty local installation with fictional records. Stay in your own empty dataset. The built-in sample already contains Cedar.</p>
 <ol>
@@ -84,6 +85,7 @@
 <details><summary>What if receiving sends the same file twice?</summary>
 <p>Try importing delivery.csv again. Line 2 fails the duplicate ID check. The five records stay in place. Check the packing slip before changing any IDs. A new ID alone cannot make the same supplier and lot a second delivery.</p></details>
 <details><summary>Why is the lot missing or the file rejected?</summary>
+<p>On our Windows test in Excel 16.0, opening delivery.csv directly and saving as CSV UTF-8 gave 42. Importing the columns as text before saving kept 00042. Both files gave 1,040 PPM. A matching rate cannot confirm which pallet was inspected.</p>
 <p>Compare the raw CSV in a text editor with the packing slip. Import columns into your spreadsheet as text before editing. If the file already says 42, changing the cell format cannot tell you how many zeros were on the slip.</p>
 <p>Use UTF-8 and commas. Preserve the template column order and the exact supplier spelling. Keep the header unquoted for the 1.2.0 ZIP. If the supplier is missing, check the first import and the browser address before adding any rows.</p></details>
 </section>
