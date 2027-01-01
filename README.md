@@ -37,6 +37,10 @@ Choose **Return to my data** to discard sample changes. [Check the formulas](CAL
 4. The planner uses calendar years and the current supplier scope. It ignores month filters and the dashboard target. It starts with the latest year containing all twelve months, or the latest available year. A month containing one lot counts as recorded. Check completeness yourself. Incomplete years are never automatically annualised.
 5. In **Scenarios**, compare two temporary reductions using sliders or whole percentages. These use the filtered lots at fixed volume. Plans and simulations reset when you change views and never modify actual records.
 
+## When both suppliers improve but the combined rate rises
+
+[Change the order split](https://noorzcorp.github.io/lotgaugekit/guide/mix.html) between two fictional pin suppliers. Compare actual rejects with a fixed-mix calculation, export the four lots and reproduce the monthly rates in a clean practice installation. No personal records are needed.
+
 ## Start locally
 
 Download LotGaugeKit-1.2.0.zip and SHA256SUMS. Compare the ZIP’s SHA-256 digest with the listed value before extracting it. On Windows use PowerShell’s Get-FileHash. Extract the package and open the lotgaugekit folder. In its directory run `python3 -m http.server 8734 --bind 127.0.0.1` with Python 3. Visit `http://127.0.0.1:8734/` in a modern browser. Use a dedicated directory and keep backups outside it. No account, build or external runtime library is required. After the first successful load and cache activation, reload offline at the same address. Keep the files for recovery.

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Why did weighted PPM rise? A supplier mix experiment | LotGaugeKit</title>
+<meta name="description" content="Change the purchasing mix between two improving suppliers. Compare actual and fixed-mix PPM, download the fictional lots and reproduce the review offline.">
+<link rel="canonical" href="https://noorzcorp.github.io/lotgaugekit/guide/mix.html">
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="mix.css">
+<script src="../core.js" defer></script>
+<script src="mix.js" defer></script>
+</head>
+<body>
+<header><nav aria-label="Practice"><a class="brand" href="./"><span aria-hidden="true">◈</span> LotGaugeKit</a><a href="#lots">Lots</a><a href="#review">Review</a><a href="./">Guide</a></nav></header>
+<main>
+<section>
+<p class="eyebrow">SUPPLIER REVIEW &nbsp; / &nbsp; SYNTHETIC DATA</p>
+<h1>Both suppliers improved.<br>Why did rejects rise?</h1>
+<p>Each month, a factory receives 100,000 pins. Alloy cuts rejects from 200 to 100 per million. Forge improves from 2,000 to 1,600. Only their share of the second month’s order is yours to change.</p>
+<div class="experiment">
+<div class="panel">
+<label for="share">Forge’s share of February orders</label>
+<strong id="percent">80%</strong>
+<input type="range" id="share" min="10" max="90" step="10" value="80" disabled>
+<div class="row"><span>10%</span><span>90%</span></div>
+<p id="volume">80,000 Forge · 20,000 Alloy</p>
+<div class="row"><button id="same" disabled>Use January mix</button><button id="reset" disabled>Reset</button></div>
+</div>
+<div class="plot">
+<h2>Rejects per million</h2>
+<label for="jan">January · 10% Forge</label>
+<progress id="jan" max="1500" value="380"></progress><b>380 PPM</b>
+<label for="feb">February · selected mix</label>
+<progress id="feb" max="1500" value="1300"></progress><b id="rate">1,300 PPM</b>
+<label for="fixed">February · January mix</label>
+<progress id="fixed" max="1500" value="250"></progress><b>250 PPM</b>
+</div></div>
+<p id="verdict" role="status">At 80% Forge, February has 130 rejects against January’s 38. At the old mix it would have 25.</p>
+<noscript>The default example is shown. Enable JavaScript for the experiment and CSV export.</noscript>
+</section>
+<section id="lots">
+<p class="eyebrow">01 / CHECK THE COUNTS</p>
+<h2>Four lots, two different questions</h2>
+<table><caption>Inspection records for January and February 2026</caption>
+<thead><tr><th scope="col">Lot</th><th scope="col">Incoming</th><th scope="col">Rejects</th><th scope="col">PPM</th></tr></thead>
+<tbody>
+<tr><th scope="row">Alloy · Jan</th><td>90,000</td><td>18</td><td>200</td></tr>
+<tr><th scope="row">Forge · Jan</th><td>10,000</td><td>20</td><td>2,000</td></tr>
+<tr><th scope="row">Alloy · Feb</th><td id="an">20,000</td><td id="ar">2</td><td>100</td></tr>
+<tr><th scope="row">Forge · Feb</th><td id="fn">80,000</td><td id="fr">128</td><td>1,600</td></tr>
+</tbody></table>
+<p><strong>What arrived?</strong> Add rejected units across both suppliers, divide by all incoming units and multiply by a million. This is the actual rate. Use the actual counts to plan sorting capacity.</p>
+<p><strong>Did the supplier rates improve?</strong> Apply February’s rates to January’s volumes. Alloy would contribute 9 rejects and Forge 16. The resulting 250 PPM isolates the change in rates at a fixed mix. It is a comparison, not a shipment result.</p>
+</section>
+<section id="review">
+<p class="eyebrow">02 / REPRODUCE THE REVIEW</p>
+<h2>Where does the conclusion change?</h2>
+<p>Try 10% and then 20%. At 10%, February has 25 rejects. At 20% it has 40, already above January’s 38. A shift toward the higher-rate supplier can outweigh both improvements. Investigate the purchasing mix before assigning a corrective action.</p>
+<button class="primary" id="download" disabled>Download these lots as CSV</button>
+<p>The file contains two fictional suppliers and four lots for the selected mix. Use <a href="../">LotGaugeKit</a> in a fresh, empty practice installation. In Records, import the CSV once. CSV adds records. Never merge practice lots with production data. In Overview compare the monthly bars, then select each supplier separately.</p>
+<p>Print this page to save the selected comparison. This exercise uses no stored inspection records and sends no results. For voluntary <a href="https://github.com/noorzcorp/lotgaugekit/issues/new?template=practice.md">public feedback</a>, mention only the slider setting and expected versus observed PPM. Omit names and files.</p>
+</section></main>
+<footer>NoorzCorp · <a href="./">Seven more exercises</a> · <a href="https://github.com/noorzcorp/lotgaugekit/blob/main/CALCULATIONS.md">Calculation notes</a></footer>
+</body></html>

@@ -1,0 +1,16 @@
+.experiment {display:grid;grid-template-columns:1fr 1fr;gap:5%;align-items:center;margin:32px 0}
+.panel strong {display:block;font-size:3rem;line-height:1.3}
+.panel label {margin-top:0}
+.plot label {margin-top:14px}
+.plot progress {margin:5px 0;background:#dae4e2;border-radius:4px;overflow:hidden}
+.plot progress::-webkit-progress-bar {background:#dae4e2}
+.plot progress::-webkit-progress-value {background:#00675e}
+.plot progress::-moz-progress-bar {background:#00675e}
+#verdict {background:#e2f0eb;border-left:4px solid #00675e;padding:18px;font-weight:600}
+table {border-collapse:collapse;width:100%;max-width:46rem;font-variant-numeric:tabular-nums}
+caption {text-align:left;padding-bottom:10px}
+td,th {text-align:right;padding:10px 3px;border-bottom:1px solid #adbfbc}
+th:first-child {text-align:left}
+.row {gap:8px;flex-wrap:wrap}
+@media(max-width:760px){.experiment{grid-template-columns:1fr;gap:8px}table{font-size:14px}}
+@media print {.experiment{display:block;margin:0}.plot,button.primary,noscript,#review p:last-child {display:none}table {break-inside:avoid}}

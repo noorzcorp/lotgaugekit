@@ -32,3 +32,17 @@ assert.deepEqual(pair.map(x=>x.type),["Lot","Action"]);
 assert.deepEqual([pair[0].rejected,pair[0].incoming,pair[1].status],["17","12500","Verified"]);
 assert.equal(c.totals(lots,1000).ppm.toFixed(2),"1204.44");
 console.log("Guide fixtures and all seven worked answers passed");
+
+const mixRows = require("./mix.js");
+for (let share=10; share<=90; share+=10) {
+  const mix = c.parseCSV(c.csv(mixRows(share)));
+  const months = c.periods(mix.slice(2),false,1000);
+  assert.deepEqual(months.map(m=>[m.n,m.r,Math.round(m.ppm)]),
+    [[100000,38,380],[100000,10+1.5*share,100+15*share]]);
+  for (const supplier of ["Alloy","Forge"]) {
+    const [before,after] = mix.slice(2).filter(x=>x.supplier===supplier);
+    assert.ok(c.totals([before],1000).ppm > c.totals([after],1000).ppm);
+  }
+}
+assert.throws(()=>mixRows(15));
+console.log("All nine supplier mixes passed CSV and weighted PPM checks");
