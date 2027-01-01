@@ -36,6 +36,7 @@
 <noscript>The example stays at 39 rejects without JavaScript.</noscript>
 </div></section>
 <section id="practice">
+<p><strong>First CSV import</strong> · <a href="#delivery">The packing slip says 00042. What did the spreadsheet save?</a> Add one delivery and check the lot reference.</p>
 <p><strong>Supplier mix experiment</strong> · <a href="mix.html">How can both suppliers improve while overall PPM rises?</a> Change the order split and download the four lots.</p>
 <p class="eyebrow">01 / PRACTICE</p>
 <h2>Seven checks for a supplier review</h2>
@@ -68,7 +69,25 @@
 <p><strong>Offline setup.</strong> <a href="https://github.com/noorzcorp/lotgaugekit/releases/latest">Download the app and checksum</a>. Verify and extract the ZIP. In the lotgaugekit folder run <code>python3 -m http.server 8734 --bind 127.0.0.1</code> with Python 3. Open <code>http://127.0.0.1:8734/</code> and test an offline reload. Keep the same browser, host and port. Save backups outside the served folder.</p>
 <details><summary>View the dashboard example</summary><img src="../dashboard.png" loading="lazy" alt="Version 1.1.0 sample dashboard showing 675,000 incoming units and quarterly PPM trends"></details>
 </section>
-<section id="help"><p class="eyebrow">03 / FEEDBACK</p><h2>Could you reproduce the result?</h2>
+<section id="delivery">
+<p class="eyebrow">03 / RECEIVING DESK</p>
+<h2>One more delivery from Cedar</h2>
+<p>The packing slip reads <strong>00042</strong>. A spreadsheet may turn that into <strong>42</strong>. The reject rate will look right either way. Can you still trace the shipment?</p>
+<p>Use a separate, empty local installation with fictional records. Stay in your own empty dataset. The built-in sample already contains Cedar.</p>
+<ol>
+<li>In <strong>Records</strong>, use <strong>Import CSV or restore JSON</strong> to open <a href="starter.csv" download>starter.csv</a>. Confirm four records. Only one is a lot. It has 10 rejects in 10,000 units.</li>
+<li>Open <a href="delivery.csv" download>delivery.csv</a> the same way. Check the prompt before confirming. It should add one record and leave five in total. The original 1.2.0 ZIP reports the total in its success message.</li>
+<li>Search Records for <strong>00042</strong>. Check 2,500 incoming and three rejected. In <strong>Overview</strong>, reset filters and check the result at 1,000 PPM.</li>
+</ol>
+<details><summary>Should Cedar pass?</summary>
+<p><strong>One reject over.</strong> The two lots give 13 rejects in 12,500 units, or 1,040 PPM. The allowance is 12.5 units, so only 12 whole rejects fit. The ten scratches in the starter file are occurrences. Adding them to the reject count would double-count defects.</p></details>
+<details><summary>What if receiving sends the same file twice?</summary>
+<p>Try importing delivery.csv again. Line 2 fails the duplicate ID check. The five records stay in place. Check the packing slip before changing any IDs. A new ID alone cannot make the same supplier and lot a second delivery.</p></details>
+<details><summary>Why is the lot missing or the file rejected?</summary>
+<p>Compare the raw CSV in a text editor with the packing slip. Import columns into your spreadsheet as text before editing. If the file already says 42, changing the cell format cannot tell you how many zeros were on the slip.</p>
+<p>Use UTF-8 and commas. Preserve the template column order and the exact supplier spelling. Keep the header unquoted for the 1.2.0 ZIP. If the supplier is missing, check the first import and the browser address before adding any rows.</p></details>
+</section>
+<section id="help"><p class="eyebrow">04 / FEEDBACK</p><h2>Could you reproduce the result?</h2>
 <p>Try one exercise without help. Note the first unclear step, what you expected and what appeared. You can keep this note offline or <a href="https://github.com/noorzcorp/lotgaugekit/issues/new?template=practice.md">share voluntary feedback on GitHub</a>. Issues are public under your GitHub identity. Use the exercise number and synthetic values only. Omit names, attachments, private records and customer information.</p>
 <p><a href="https://github.com/noorzcorp/lotgaugekit/security/policy">Report security concerns privately</a>. The guide uses no analytics or forms. GitHub may log requests. Browser storage and exports are unencrypted. Use a dedicated trusted origin for your own inspections.</p>
 </section></main>

@@ -46,3 +46,18 @@ for (let share=10; share<=90; share+=10) {
 }
 assert.throws(()=>mixRows(15));
 console.log("All nine supplier mixes passed CSV and weighted PPM checks");
+
+const starter = c.parseCSV(read("starter.csv"));
+const delivery = read("delivery.csv");
+const added = c.parseCSV(delivery, starter);
+assert.equal(added.length, 1);
+assert.equal(added[0].lot, "00042");
+const combined = starter.concat(added);
+assert.equal(combined.length, 5);
+assert.throws(() => c.parseCSV(delivery), /Missing supplier/);
+assert.throws(() => c.parseCSV(delivery, combined), /duplicate ID/);
+assert.throws(() => c.parseCSV(delivery.replace("rcv-042", "new-id"), combined), /Duplicate supplier/);
+const review = c.totals(combined.filter(x => x.type === "Lot"), 1000);
+assert.deepEqual([review.n, review.r, review.ppm, review.allowed, review.excess],
+  [12500, 13, 1040, 12, 1]);
+console.log("Cedar follow-up delivery and duplicate checks passed");

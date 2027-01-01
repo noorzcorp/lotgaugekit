@@ -15,7 +15,7 @@ reset.onclick = () => { slider.value = 39; update(); };
 update();
 const opened = new Set();
 window.addEventListener("beforeprint", () => {
-  for (const d of document.querySelectorAll("#practice details:not([open])")) {
+  for (const d of document.querySelectorAll("#practice details:not([open]), #delivery details:not([open])")) {
     opened.add(d);
     d.open = true;
   }
