@@ -1,0 +1,2 @@
+id,type,supplier,target,month,lot,incoming,rejected,category,count,issue,cause,remedy,role,due,status,verification
+"rcv-042","Lot","Cedar","","2026-04","00042","2500","3","","","","","","","","",""

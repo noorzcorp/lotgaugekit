@@ -1,0 +1,7 @@
+id,type,supplier,target,month,lot,incoming,rejected,category,count,issue,cause,remedy,role,due,status,verification
+"Alloy","Supplier","Alloy","1000","","","","","","","","","","","","",""
+"Forge","Supplier","Forge","1000","","","","","","","","","","","","",""
+"Alloy01","Lot","Alloy","","2026-01","Alloy-01","90000","18","","","","","","","","",""
+"Forge01","Lot","Forge","","2026-01","Forge-01","10000","20","","","","","","","","",""
+"Alloy02","Lot","Alloy","","2026-02","Alloy-02","20000","2","","","","","","","","",""
+"Forge02","Lot","Forge","","2026-02","Forge-02","80000","128","","","","","","","","",""

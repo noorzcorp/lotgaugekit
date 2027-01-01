@@ -1,0 +1,7 @@
+id,type,supplier,target,month,lot,incoming,rejected,category,count,issue,cause,remedy,role,due,status,verification
+"cl","Supplier","Lumen","1000","","","","","","","","","","","","",""
+"c-P17","Lot","Lumen","","2026-05","P17","6000","9","","","","","","","","",""
+"c-P18","Lot","Lumen","","2026-05","P18","4000","3","","","","","","","","",""
+"co-0","Occurrence","Lumen","","2026-05","","","","Scratch","9","","","","","","",""
+"co-1","Occurrence","Lumen","","2026-05","","","","Burr","6","","","","","","",""
+"co-2","Occurrence","Lumen","","2026-05","","","","Dent","3","","","","","","",""

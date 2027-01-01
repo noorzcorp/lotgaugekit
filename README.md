@@ -1,5 +1,7 @@
 # LotGaugeKit
 
+[Classroom exercises in English and Bahasa Melayu](https://noorzcorp.github.io/lotgaugekit/education/) · Three fictional inspection cases, a printable workbook and an interactive PPM demonstration.
+
 [English challenge](https://noorzcorp.github.io/lotgaugekit/practice.html) · [Latihan Bahasa Melayu](https://noorzcorp.github.io/lotgaugekit/practice-ms.html) · [Printable case and answer key](https://noorzcorp.github.io/lotgaugekit/cedar.html)
 
 For a shift briefing, download the worksheet from either challenge. Open the saved HTML file offline. Print just the English or Malay page for participants. Expand the answer key before printing it for the facilitator. To report a confusing step, use only the language, step number and fictional values in the [public feedback form](https://github.com/noorzcorp/lotgaugekit/issues/new?template=practice.md). No personal or workplace details.
