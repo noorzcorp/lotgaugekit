@@ -1,0 +1,390 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'"><title>Statistical Quality Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#142f35;font:16px/1.5 system-ui}header{background:#103438;color:white}header div,main{max-width:1170px;margin:auto;padding:20px}header div,.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header b{margin-right:auto;font-size:20px}header b:before{content:'∿';color:#7aebbe;margin-right:10px}a{color:inherit}h1{font:clamp(32px,4vw,54px)/1.08 Georgia;margin:14px 0}h2{font-size:21px;margin:0 0 14px}small,label{font-weight:650;color:#32645e}button,select,input,textarea{font:inherit;padding:9px;border:1px solid #afc3bb;border-radius:6px;background:white;color:inherit;max-width:100%}textarea{width:100%;font:16px/1.65 monospace}button,summary{cursor:pointer;font-weight:650}button:hover,button.primary{background:#006b60;color:white}.grid{display:grid;grid-template-columns:33% minmax(0,1fr);gap:16px;margin:20px 0}section,details{background:white;padding:20px;border:1px solid #d4dfd9;border-radius:12px;margin-bottom:12px}input{width:100%}label{display:block;margin:12px 0 4px}summary{color:#006455}svg{width:100%;display:block}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:left;font-size:14px}td,th{padding:8px;border-bottom:1px solid #dce4df;overflow-wrap:anywhere}tr.warn,#error{color:#922d18;font-weight:650}#result{border-left:4px solid #008372;background:#edf7f1;padding:12px}#notes{color:#804316}pre{white-space:pre-wrap;overflow-wrap:anywhere}.scroll{overflow:auto}.big .grid{display:block}.big #editor{display:none}.big{font-size:21px}[hidden]{display:none!important}@media(max-width:740px){.grid{display:block}main,section{padding:12px}header div{gap:10px}header b{width:100%}}@media print{button,header,#editor{display:none}.grid{display:block}}
+</style>
+<header><div><b><a href="index.html">Statistical Quality Lab</a></b><a href="#lab">Lab</a><a href="#advanced">Advanced</a><a href="#learn">Learn</a><a href="#teach">Teach</a><a href="#research">Research</a><button id="lang" style="color:#154640">BM guide</button></div></header>
+<main id="lab"><small>STATISTICAL QUALITY CONTROL　 /　 PRACTICE</small>
+<h1 id="title"></h1><p id="question"></p>
+<div class="bar"><select id="method" aria-label="Method"></select><button id="example">Restore example</button><button id="practice">Longer series</button><button id="undo">Undo</button><button id="clear">Clear session</button></div>
+<div class="grid"><section id="editor"><h2>01　Observations</h2><div id="settings"></div><label for="rows" id="format"></label><textarea id="rows" rows="6" spellcheck="false" autocomplete="off"></textarea><small>One line per group in time order. Use unique IDs and commas. Synthetic or anonymous data only.</small><p id="error" role="alert"></p></section>
+<section><h2 id="plotTitle"></h2><div id="output"><div id="spread"></div><div id="plot"></div><div id="answer"><p id="result" aria-live="polite"></p><p id="notes"></p><div class="scroll"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div></div></div></section></div>
+<details id="advanced"><summary>Advanced laboratories</summary><div class="bar"><select id="adv" aria-label="Lab"></select><button id="again">Run example</button></div><p id="hint"></p><div id="config"></div><textarea autocomplete="off" spellcheck="false" id="ax" aria-label="Data" rows="5"></textarea><table><tbody id="values"></tbody></table><button id="acopy">Copy advanced results / Salin hasil lanjutan</button><span id="astatus"></span></details><details open><summary>Show working · assumptions and interpretation</summary><p id="formula"></p><p>Rows are equally spaced by order. Signals require a strict crossing. A short chart cannot establish stability. Investigate measurement and recording changes first.</p></details>
+<details id="learn"><summary>Learn · Which method fits?</summary><p>Count each faulty item once with p or np. Three scratches on one item count as three events with c or u. Use p or u when exposure changes. Switch within these four methods to keep the rows.</p><p>For one reading at each time use I–MR. For matched groups of readings inspect spread before X̄. For small persistent shifts compare EWMA and CUSUM at similar false-alarm rates. Use independent observations and a defensible baseline. A specification comes from requirements.</p><p>Try predicting the effect of doubling exposure while keeping the observed fraction fixed. Then change one assumption and explain the result.</p></details>
+<details id="teach"><summary>Teach · 20-minute classroom activity</summary><p>Start with p. Spend 3 minutes predicting the effect of sample size, 5 calculating A by hand, 5 changing A to seven rejects and 7 defending the decision. Award two points each for units, baseline, calculation, assumptions and interpretation.</p><div class="bar"><button id="hide">Hide / reveal results</button><button id="project">Projection on / off</button></div></details>
+<details id="research"><summary>Research · Reproduction record</summary><label for="memo">Question, units, sampling design, exclusions, sensitivity check and limitations</label><textarea autocomplete="off" spellcheck="false" id="memo" rows="4"></textarea><button id="copy">Copy analysis</button><span id="status"></span><pre id="report"></pre></details>
+<details><summary>References and privacy</summary><p>Statistical Quality Lab · NIST/SEMATECH handbook chapter 6, sections 6.2–6.3. MIT 2.830J Spring 2008 Quiz 1. Local memory only. No analytics or uploads. Copying places your data on the system clipboard. Close the tab after clearing. For coursework only.</p></details></main>
+<script>
+function wilson(k,n){
+ const z=1.959963984540054,p=k/n,q=z*z,mid=(k+q/2)/(n+q),w=z*Math.sqrt(k*(1-p)+q/4)/(n+q)
+ return [k===0?0:mid-w,k===n?1:mid+w]
+}
+function chi(df,p){
+ let a=df/2,g=df%2?Math.log(Math.PI)/2:0
+ for(let i=a-1;i>0;i--)g+=Math.log(i)
+ function cdf(t){
+ let x=t/2,v=1/a,s=v
+ for(let j=1;j<20000;j++){v*=x/(a+j);s+=v;if(v<=s*1e-16)break}
+ return s*Math.exp(a*Math.log(x)-x-g)
+ }
+ let lo=0,hi=df+15*Math.sqrt(df)+30
+ for(let i=0;i<65;i++){let u=(lo+hi)/2;if(cdf(u)<p)lo=u;else hi=u}
+ return (lo+hi)/2
+}
+function varBounds(ms,df,t=.025){return [df*ms/chi(df,1-t),df*ms/chi(df,t)]}
+function componentBounds(E,I,O,P,n,a,r){
+ const parts=n/a
+ let v=[E,I,O,P].map((m,j)=>varBounds(m,[n*(r-1),(parts-1)*(a-1),a-1,parts-1][j],.00625))
+ return v.map((u,j)=>j===0?u:u.map((x,i)=>Math.max(0,(x-v[j===1?0:1][1-i])/[1,r,parts*r,a*r][j])))
+}
+
+const avg=a=>a.reduce((s,x)=>s+x,0)/a.length
+const sd=a=>{const m=avg(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1))}
+function check(v,msg){if(!v)throw Error(msg)}
+function number(s,field){
+ check(/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(String(s).trim())&&Math.abs(+s)<=1e8,field+' — enter a number between −10⁸ and 10⁸ using a decimal point.')
+ return +s
+}
+function bin(n,k,p,upper){
+ if(upper&&k===0||!upper&&k===n)return 1
+ let log=n*Math.log1p(-p),s=0
+ for(let i=0;i<=n;i++){
+ if(upper?i>=k:i<=k)s+=Math.exp(log)
+ if(i<n)log+=Math.log((n-i)/(i+1))+Math.log(p)-Math.log1p(-p)
+ }
+ return Math.min(1,s)
+}
+function compute(m,lines,params){
+ const h=params.map((v,i)=>number(v,'Setting '+(i+1))),[a,b,c]=h
+ let data=lines.trim().split(/\r?\n/),ids=new Set()
+ check(data.length<=100,'Use up to 100 ordered rows.')
+ const X=data.map((line,i)=>{
+ let [id,...v]=line.split(',').map(x=>x.trim()),q='Row '+(i+1)
+ check(id&&!ids.has(id)&&id.length<=16,q+' — supply a unique ID of up to 16 characters.');ids.add(id)
+ return {id,v:v.map((x,j)=>number(x,q+' value '+(j+1)))}
+ })
+ let y=[],note=[],A=X.map(r=>r.v[0]),n=X[0].v.length
+ function add(id,value,lo,center,hi,work){check([value,lo,center,hi].every(Number.isFinite),'Undefined result. Check spread and settings.');y.push({id,value,lo,center,hi,work,signal:value<lo||value>hi})}
+ if(['p','np','c','u'].includes(m)){
+ const binary=m==='p'||m==='np',count=m==='np'||m==='c'
+ check(a>0&&(!binary||a<1),'Reference must be positive'+(binary?' and below 1.':'.'))
+ X.forEach(({id,v})=>{
+ let [N,k]=v
+ check(v.length===2&&Number.isInteger(N)&&N>0&&N<=5000,id+' — use ID, positive whole exposure ≤ 5000, count.')
+ check(Number.isInteger(k)&&k>=0&&(!binary||k<=N),id+' — count must be a nonnegative integer'+(binary?' ≤ inspected. For events choose u.':''))
+ check(!count||N===A[0],id+' — unequal exposure. Switch to '+(binary?'p':'u')+' to keep these rows.')
+ const scale=count?N:1,d=3*Math.sqrt(a*(binary?1-a:1)/N)
+ let w=k+' / '+N+' × '+scale
+ if(binary){let tail=bin(N,k,a,true);w+=' · P(X ≥ '+k+') = '+(tail?tail.toPrecision(6) :'below numerical range');w+=' · Wilson 95% ['+wilson(k,N).map(x=>Number(x.toPrecision(5))).join(', ')+']'}
+ if(N*a<5||binary&&N*(1-a)<5)note.push('Sparse counts. Three-sigma limits can give unequal false-alarm risks.')
+ add(id,k/N*scale,Math.max(0,a-d)*scale,a*scale,(binary?Math.min(1,a+d):a+d)*scale,w)
+ })
+ }else if(m==='lot'){
+ check(Number.isInteger(a)&&a>=1&&a<=5000&&Number.isInteger(b)&&b>=0&&b<a,'Use whole sample size 1–5000 and acceptance count from 0 to n−1.')
+ X.forEach(({id,v})=>{check(v.length===1&&v[0]>=0&&v[0]<=1,id+' — enter one fraction from 0 to 1.');let p=v[0];add(id,p===0?1:p===1?0:bin(a,b,p,false),0,.5,1,'P(X ≤ '+b+') at p = '+p)})
+ note.push('Binomial acceptance probability. The midpoint is a visual guide only. Fixed finite lots sampled without replacement need a hypergeometric model.')
+ }else if(['R','S'].includes(m)){
+ check(n>=2&&n<=10&&X.length>=2&&X.every(r=>r.v.length===n),'Use at least two groups of equal size, 2–10 readings per group.')
+ let means=X.map(r=>avg(r.v)),sp=X.map(r=>m==='R'?Math.max(...r.v)-Math.min(...r.v):sd(r.v))
+ const d2=[0,0,1.128,1.693,2.059,2.326,2.534,2.704,2.847,2.970,3.078][n],d3=[0,0,.853,.888,.880,.864,.848,.833,.820,.808,.797][n]
+ const c4=[0,0,.79788456,.88622693,.92131773,.93998560,.95153286,.95936879,.96503046,.96931070,.97265927][n]
+ let s=avg(sp)/(m==='R'?d2:c4),z=avg(means),d=3*s/Math.sqrt(n),w=3*s*(m==='R'?d3:Math.sqrt(1-c4*c4))
+ check(s>0,'Zero within-group spread. Check measurement resolution.')
+ X.forEach(({id},i)=>{let bad=Math.abs(sp[i]-avg(sp))>w;if(bad)note.push(id+' spread signal. Investigate spread first.');add(id,means[i],z-d,z,z+d,m+' = '+sp[i].toPrecision(5)+' · limits '+Math.max(0,avg(sp)-w).toPrecision(5)+' to '+(avg(sp)+w).toPrecision(5)+' · σ̂ '+s.toPrecision(6));y[i].spread=[sp[i],Math.max(0,avg(sp)-w),avg(sp),avg(sp)+w]})
+ }else{
+ check(X.every(r=>r.v.length===1),'Use one measurement per ID.')
+ let z=a,plus=0,minus=0
+ if(m==='I'||m==='cap'){
+ check(A.length>=2,'At least two observations required.')
+ let mu=avg(A),mr=A.slice(1).map((v,i)=>Math.abs(v-A[i])),s=m==='I'?avg(mr)/1.128:sd(A)
+ check(s>0,'Zero spread. Check measurement resolution.')
+ if(m==='cap'){check(b>a,'Upper specification must exceed lower.');note.push('Overall sample SD '+s.toPrecision(6)+' · Pp '+((b-a)/(6*s)).toPrecision(5)+' · Ppk '+(Math.min(b-mu,mu-a)/(3*s)).toPrecision(5)+'. Check stability and distribution before interpretation.')}
+ X.forEach(({id},i)=>{if(m==='I'&&i&&mr[i-1]>3.267*avg(mr))note.push(id+' moving range signal.');add(id,A[i],m==='I'?mu-3*s:a,mu,m==='I'?mu+3*s:b,m==='I'?'MR '+(i?mr[i-1].toPrecision(5):'—')+' · upper '+(3.267*avg(mr)).toPrecision(5):'Specification comparison');if(m==='I'&&i)y[i].spread=[mr[i-1],0,avg(mr),3.267*avg(mr)]})
+ }else{
+ check(b>0&&c>0&&(m==='EWMA'?c<=1:h[3]>0),'Positive σ and settings required. Use λ ≤ 1.')
+ X.forEach(({id},i)=>{
+ if(m==='EWMA'){z=c*A[i]+(1-c)*z;let d=3*b*Math.sqrt(c/(2-c));add(id,z,a-d,a,a+d,'x = '+A[i]+' · updated z at t = '+(i+1))}
+ else{let u=(A[i]-a)/b;plus=Math.max(0,plus+u-c);minus=Math.min(0,minus+u+c);add(id,plus>=-minus?plus:minus,-h[3],0,h[3],'C+ '+plus.toPrecision(5)+' · C− '+minus.toPrecision(5))}
+ })
+ }
+ }
+ return {y,note:[...new Set(note)]}
+}
+
+const $=id=>document.getElementById(id),counts='A,100,6\nB,600,6',series='A,49.6\nB,47.6\nC,49.9\nD,51.3\nE,47.8\nF,51.2\nG,52.6\nH,52.4\nI,53.6\nJ,52.1',groups='A,10,11,9,10\nB,11,12,11,10\nC,9,11,9,10\nD,10,9,10,10'
+const methods={
+p:['p · Fraction rejected','Six rejects in each group. Same risk?','Reference fraction', [.02],counts,'Independent binary outcomes. Centre p₀, limits p₀ ± 3√(p₀(1−p₀)/n), clipped to [0,1]. Wilson 95% estimates the observed group probability. It is separate from control limits and the upper tail.'],
+np:['np · Rejected units','How many units failed?','Reference fraction',[.02],counts.replace('600','100'),'Fixed n. Multiply the p limits by n. Count each unit once.'],
+c:['c · Event count','Are fault counts unusually high?','Events per exposure unit',[.16],'A,100,16\nB,100,28\nC,100,31','Equal exposures. For Poisson mean M = rate × exposure, use M ± 3√M with a zero floor.'],
+u:['u · Events per unit','Did the exposure change?','Events per exposure unit',[.16],'A,100,16\nB,200,28\nC,50,31','Poisson rate r ± 3√(r/exposure), floored at zero. Check clustering and overdispersion.'],
+I:['I–MR · Individuals','How much do consecutive readings vary?','',[],series,'Retrospective mean ± 3 × average moving range / 1.128. Range upper limit = 3.267 × average range. Avoid correlated readings.'],
+R:['X̄–R · Group means','How stable is the range?','',[],groups,'Equal rational subgroups. Estimate σ = mean range / d₂. Range half-width 3d₃σ. Mean limits use grand mean ± 3σ/√n. Normal model.'],
+S:['X̄–S · Group means','Is within-group spread stable?','',[],groups,'Estimate σ = average sample SD / c₄. SD half-width 3σ√(1−c₄²). Grand mean ± 3σ/√n. Equal normal subgroups.'],
+EWMA:['EWMA · Smoothed mean','Is a shift building up?','Mean,σ,λ',[50,2.0539,.3],series,'Start at μ. Update z = λx + (1−λ)z previous. Fixed steady limits μ ± 3σ√(λ/(2−λ)).'],
+CUSUM:['CUSUM · Cumulative shift','Does a small shift persist?','Mean,σ,k,h',[50,2,.5,4],series,'Start both sums at zero. Add standardized reading minus k to positive sum and floor at zero. Add reading in σ units plus k to negative sum and cap at zero. Plot larger magnitude with sign. No reset after signal.'],
+cap:['Performance · Pp and Ppk','How does spread compare to specifications?','Lower specification,Upper specification',[46,54],series,'Use overall sample SD s. Divide specification width by 6s for Pp and nearest signed margin by 3s for Ppk.'],
+lot:['Sampling · Acceptance','What is the chance of accepting a lot?','Sample size,Acceptance count',[132,3],'A,0.01\nB,0.03\nC,0.05','Sum binomial probabilities from zero through the acceptance count. Use independent draws. Compare low and high defect fractions.']}
+let m='p',historyRows=[],cache={},bm=false
+for(let k in methods)$('method').add(new Option(methods[k][0],k))
+function state(){return [$('rows').value,Array.from($('settings').querySelectorAll('input'),x=>x.value)]}
+function load(k,s){
+ m=k;$('method').value=k;let [name,title,labels,defaults,rows,formula]=methods[k]
+ $('title').textContent=title;$('formula').textContent=formula;$('question').textContent=bm?'Ubah data mengikut turutan masa. Bandingkan bacaan dengan had dan jelaskan keputusan.':'Edit the ordered observations. Compare the limits and defend your conclusion.'
+ $('format').textContent=['p','np','u','c'].includes(k)?'ID, exposure, count':k==='lot'?'ID, defect fraction':'ID, reading'+(['S','R'].includes(k)?'s (2–10)':'')
+ $('settings').replaceChildren();defaults.forEach((x,i)=>{let l=document.createElement('label'),v=document.createElement('input');l.textContent=labels.split(',')[i]+' ';v.value=s?s[1][i]:x;l.append(v);$('settings').append(l)})
+ $('rows').value=s?s[0]:rows;$('plotTitle').textContent='02　'+name;$('practice').hidden=k!=='p';render()
+}
+function row(id,vals,tag){let tr=document.createElement('tr');vals.forEach(v=>{let td=document.createElement(tag);td.textContent=v;tr.append(td)});$(id).append(tr);return tr}
+function render(){
+ for(let id of ['error','report','head','body','plot','spread','status','result','notes'])$(id).replaceChildren()
+ $('copy').disabled=true
+ try{
+ const [raw,h]=state(),{y,note}=compute(m,raw,h),spec=m==='cap',lot=m==='lot',fmt=x=>Number(x.toPrecision(6)),limits=spec?'Specifications':lot?'Probability bounds':'Control limits'
+ let min=Math.min(...y.flatMap(r=>[r.lo,r.value,r.center])),max=Math.max(...y.flatMap(r=>[r.hi,r.value,r.center]))
+ const X=i=>68+480*i/Math.max(1,y.length-1),Y=v=>198-164*(v-min)/(max-min||1)
+ let svg='<svg role="img" aria-label="Ordered results. Values in table below." viewBox="0 0 596 245">'
+ for(let i=0;i<=4;i++){let v=min+(max-min)*i/4;svg+='<path stroke="#dae4df" d="M65 '+Y(v)+' H570"/><text font-size="13" y="'+(Y(v)+4)+'" x="3">'+Number(v.toPrecision(3))+'</text>'}
+ for(let [key,color] of [['lo','#bb552c'],['hi','#bb552c'],['center','#678385'],['value','#006658']]){
+ let pts=y.map((r,i)=>X(i)+','+Y(r[key])).join(' ')
+ svg+='<polyline fill="none" stroke="'+color+'" stroke-width="2.5" stroke-dasharray="'+(key==='value'?'none':'6 4')+'" points="'+pts+'"/>'
+ y.forEach((r,i)=>{svg+='<circle cx="'+X(i)+'" cy="'+Y(r[key])+'" r="'+(key==='value'?5:2)+'" fill="'+(key==='value'&&r.signal?'#b43316':color)+'"/>'})
+ }
+ y.forEach((r,i)=>{if(i%Math.ceil(y.length/10)===0)svg+='<text x="'+X(i)+'" y="222" text-anchor="middle">'+(i+1)+'</text>'})
+ $('plot').innerHTML=svg+'</svg><small>Sequence →　● Observation　 ┄ Centre　 <span style="color:#99431e">┄ '+limits+'</span></small>'
+ row('head',['ID','Value','Low','Centre','High','Working'],'th')
+ y.forEach(r=>row('body',[r.id,...[r.value,r.lo,r.center,r.hi].map(fmt),(r.signal?'Outside · ':'')+r.work],'td').className=r.signal?'warn':'')
+ const sp=y.map(r=>r.spread)
+ if(sp.some(Boolean)){
+ let top=Math.max(...sp.filter(Boolean).flat()),g='<svg viewBox="0 0 596 130" role="img" aria-label="MR / R / S">'
+ for(let j of [1,2,3,0]){
+ let pts=[]
+ sp.forEach((v,i)=>{if(!v)return;let z=108-88*v[j]/top;pts.push(X(i)+','+z);if(j===0)g+='<circle cx="'+X(i)+'" cy="'+z+'" r="4" fill="'+(v[0]<v[1]||v[0]>v[3]?'#b43316':'#006658')+'"/>'})
+ g+='<polyline points="'+pts.join(' ')+'" stroke="'+(j===0?'#006658':j===2?'#678385':'#bb552c')+'" fill="none" stroke-width="2"/>'
+ }
+ $('spread').innerHTML='<small>'+(m==='I'?'MR':m)+' · '+(bm?'Sebaran':'Spread')+' · 0 – '+fmt(top)+'</small>'+g+'</svg>'
+ }
+ let bad=y.filter(r=>r.signal).map(r=>r.id)
+ $('result').textContent=lot?'Compare acceptance probabilities across rows.':bad.length?'Outside '+limits.toLowerCase()+' · '+bad.join(', '):'No plotted point outside '+limits.toLowerCase()+'.'
+ $('notes').textContent=note.join(' ')
+ $('report').textContent=['Statistical Quality Lab 02',methods[m][0],methods[m][2],h.join(', '),raw,methods[m][5],$('result').textContent,...note,JSON.stringify(y),$('memo').value].join('\n');$('copy').disabled=false
+ }catch(e){$('error').textContent=e.message}
+ language()
+ if(bm&&$('report').textContent)$('report').textContent=[translate(methods[m][0]),methods[m][2].split(',').map(translate).join(', '),state()[1],state()[0],translate(methods[m][5]),$('result').textContent,$('notes').textContent,$('body').innerText,$('memo').value].join('\n')
+}
+$('method').onchange=e=>{let k=e.target.value;cache[m]=state();let shared=[m,k].every(v=>['p','np','u','c'].includes(v));historyRows=[];load(k,shared?[state()[0],(methods[k][2]===methods[m][2]?state()[1]:cache[k]?.[1]||methods[k][3])]:cache[k])}
+$('editor').onbeforeinput=()=>historyRows.push(state());$('editor').oninput=render
+$('undo').onclick=()=>{if(historyRows.length)load(m,historyRows.pop())}
+$('example').onclick=()=>{historyRows.push(state());load(m)}
+$('practice').onclick=()=>{historyRows.push(state());load('p',[Array.from({length:20},(_,i)=>'G'+(i+1)+',300,'+(i===14?16:3+i*7%8)).join('\n'),[.02]])}
+$('memo').oninput=render
+$('clear').onclick=()=>{document.body.classList.remove('big');document.getElementById('output').hidden=false;document.getElementById('report').hidden=false;$('adv').value='within';panel();cache={};historyRows=[];$('memo').value='';load('p')}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('report').textContent);$('status').textContent=bm?' Disalin':' Copied'}catch{ $('status').textContent=bm?' Pilih rekod untuk disalin.':' Select the record below to copy.'}}
+$('project').onclick=()=>document.body.classList.toggle('big')
+$('hide').onclick=()=>{$('output').hidden=!$('output').hidden;$('report').hidden=$('output').hidden}
+$('lang').onclick=()=>{bm=!bm;$('lang').textContent=bm?'English guide':'BM guide';load(m,state());panel(false)}
+document.querySelectorAll('a').forEach(a=>a.onclick=()=>{let d=$(a.hash.slice(1));if(d.tagName==='DETAILS')d.open=true})
+function advanced(k,raw,settings){
+ const h=settings.map((v,i)=>number(v,'#'+(i+1))),[a,b,c,d,e]=h
+ const lines=raw.trim().split(/\r?\n/),ids=new Set()
+ check(lines.length<=100,'Size')
+ const data=lines.map((line,i)=>{const [id,...v]=line.split(',').map(x=>x.trim());check(id&&id.length<=16&&!ids.has(id)&&v.length&&v.length<=50,'ID '+(i+1));ids.add(id);return v.map(t=>number(t,id))})
+ const n=data.length,r=data[0].length,x=data.flat(),sum=v=>v.reduce((z,t)=>z+t,0),ss=v=>sum(v.map(t=>(t-avg(v))**2))
+ check(data.every(v=>v.length===r),'Shape')
+ let out=[]
+ function put(name,v){check(Number.isFinite(v),'Undefined');out.push([name,v])}
+ if(k==='within'){
+ check(n>=2&&r>=2&&b>a,'Shape')
+ let mu=avg(x),s=Math.sqrt(sum(data.map(ss))/(n*(r-1)))
+ for(let [key,sig] of [['C',s],['P',sd(x)]]){put(key+' σ',sig);put(key+'p',(b-a)/(6*sig));put(key+'pk',Math.min(b-mu,mu-a)/(3*sig))}
+ let df=n*(r-1),bounds=varBounds(s*s,df)
+ put('Cp 95% ↓',(b-a)/(6*Math.sqrt(bounds[1])));put('Cp 95% ↑',(b-a)/(6*Math.sqrt(bounds[0])))
+ put('μ',mu);put('df',n*(r-1));put('X̄ ±3σ · signals',data.filter(g=>Math.abs(avg(g)-mu)>3*s/Math.sqrt(r)).length)
+ }else if(k==='factor'){
+ check((n===4||n===5)&&r>=2,'Shape')
+ let m=data.slice(0,4).map(avg),mse=sum(data.map(ss))/(n*(r-1))
+ put('df',n*(r-1));put('MSE',mse);put('Intercept',avg(m))
+ for(let [name,v] of [['A',[-1,-1,1,1]],['B',[-1,1,-1,1]],['AB',[1,-1,-1,1]]]){
+ let effect=sum(v.map((t,j)=>t*m[j]))/2
+ put(name+' effect',effect);put(name+' β',effect/2);put(name+' SS',r*effect**2);put(name+' F',r*effect**2/mse)
+ }
+ if(n===5){let delta=avg(data[4])-avg(m);put('Curvature',delta);put('Curvature F',4*r*delta**2/(5*mse))}
+ put('SE effect',Math.sqrt(mse/r))
+ }else if(k==='gage'){
+ check(Number.isInteger(a)&&a>=2&&n%a===0&&n>=2*a&&r>=2,'Shape')
+ let parts=n/a,m=data.map(avg),mu=avg(x)
+ let p=Array.from({length:parts},(_,i)=>avg(m.slice(i*a,i*a+a))),op=Array.from({length:a},(_,j)=>avg(m.filter((_,i)=>i%a===j)))
+ let E=sum(data.map(ss))/(n*(r-1)),I=r*sum(m.map((z,i)=>(z-p[Math.floor(i/a)]-op[i%a]+mu)**2))/((parts-1)*(a-1))
+ let v=[E,(I-E)/r,(r*parts*ss(op)/(a-1)-I)/(parts*r),(r*a*ss(p)/(parts-1)-I)/(a*r)]
+ v.forEach((t,i)=>put(['Repeatability','Interaction','Operator','Part'][i],t))
+ let ci=componentBounds(E,I,r*parts*ss(op)/(a-1),r*a*ss(p)/(parts-1),n,a,r)
+ ci.forEach((pair,j)=>pair.forEach((x,i)=>put(['Repeatability','Interaction','Operator','Part'][j]+' 95% '+(i?'↑':'↓'),x)))
+ let z=v.map(t=>Math.max(0,t));put('GRR %',100*Math.sqrt(sum(z.slice(0,3))/sum(z)));put('SE repeat variance',E*Math.sqrt(2/(n*(r-1))))
+ }else if(k==='finite'){
+ check([a,b,c].every(Number.isInteger)&&a>=2&&a<=5000&&b>=1&&b<=a&&c>=0&&c<b&&r===1,'Shape')
+ let L=[0];for(let i=1;i<=a;i++)L.push(L[i-1]+Math.log(i))
+ const lc=(u,v)=>L[u]-L[v]-L[u-v]
+ x.forEach(D=>{check(Number.isInteger(D)&&D>=0&&D<=a,'Shape')
+ let pa=0,ao=0
+ for(let j=Math.max(0,b-a+D);j<=Math.min(D,b,c);j++){let pr=Math.exp(lc(D,j)+lc(a-D,b-j)-lc(a,b));pa+=pr;ao+=pr*(D-j)/a}
+ put('D='+D+' · Pa',Math.min(1,pa));put('D='+D+' · AOQ',ao)
+ })
+ }else if(k==='fplan'){
+ check([a,b,c].every(Number.isInteger)&&a>=2&&a<=1000&&b>=0&&b<c&&c<=a&&d>0&&d<1&&e>0&&e<1,'Shape')
+ let L=[0];for(let j=1;j<=a;j++)L.push(L[j-1]+Math.log(j))
+ const lc=(u,v)=>L[u]-L[v]-L[u-v]
+ function cdf(D,n,j){if(j>=Math.min(D,n))return 1;let z=0;for(let i=Math.max(0,n-a+D);i<=j;i++)z+=Math.exp(lc(D,i)+lc(a-D,n-i)-lc(a,n));return z}
+ for(let n=1;n<=a;n++){
+ let lo=-1,hi=Math.min(n,b)
+ while(hi-lo>1){let j=Math.floor((lo+hi)/2);if(cdf(b,n,j)>=1-d)hi=j;else lo=j}
+ let risk=cdf(c,n,hi)
+ if(risk<=e){put('n',n);put('c',hi);put('α',Math.max(0,1-cdf(b,n,hi)));put('β',risk);break}
+ }
+ }else if(k==='plan'){
+ check(0<a&&a<b&&b<1&&c>0&&c<1&&d>0&&d<1&&Number.isInteger(e)&&e>=1&&e<=1000,'Shape')
+ function probs(p,n){let v=[Math.exp(n*Math.log1p(-p))],l=n*Math.log1p(-p);for(let j=1;j<=n;j++){l+=Math.log((n-j+1)/j)+Math.log(p/(1-p));v.push(v[j-1]+Math.exp(l))}return v}
+ for(let i=1;i<=e;i++){let g=probs(a,i),z=probs(b,i),j=g.findIndex(v=>v>=1-c);if(j>=0&&z[j]<=d){put('n',i);put('c',j);put('α',Math.max(0,1-g[j]));put('β',z[j]);break}}
+ check(out.length,'Infeasible')
+ }else if(k==='sim'){
+ check(a>0&&a<=1&&b>0&&Number.isInteger(d)&&d>0&&d<4294967296,'Shape')
+ let seed=d,rand=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return ((seed>>>0)+.5)/4294967296}
+ let t=[],u=[],ns=0,ne=0
+ for(let j=0;j<2000;j++){
+ let i=0,z=0,s=0,w=0
+ while(i<1000&&(!s||!w)){i++;let v=c+Math.sqrt(-2*Math.log(rand()))*Math.cos(2*Math.PI*rand());z=a*v+(1-a)*z;if(!s&&Math.abs(v)>3)s=i;if(!w&&Math.abs(z)>b*Math.sqrt(a/(2-a)))w=i}
+ if(!s)ns++;if(!w)ne++;t.push(s||1000);u.push(w||1000)}
+ let delta=u.map((v,i)=>v-t[i]);put('Shewhart',avg(t));put('EWMA',avg(u));put('Δ',avg(delta));let h95=1.95996398454*sd(delta)/Math.sqrt(2000);put('Δ 95% ↓',avg(delta)-h95);put('Δ 95% ↑',avg(delta)+h95);put('MCSE Δ',sd(delta)/Math.sqrt(2000));put('Shewhart >1000',ns/2000);put('EWMA >1000',ne/2000)
+ }else if(k==='ma'){
+ check(r===1&&b>0&&Number.isInteger(c)&&c>=1&&c<=n,'Shape')
+ put('LCL',a-3*b/Math.sqrt(c));put('UCL',a+3*b/Math.sqrt(c))
+ for(let i=c;i<=n;i++)put('MA '+i,avg(x.slice(i-c,i)))
+ }
+ return out
+}
+
+const pairs=`Statistical Quality Lab|Makmal Kualiti Statistik
+Lab|Makmal
+Learn|Belajar
+Teach|Mengajar
+Research|Penyelidikan
+Advanced|Lanjutan
+STATISTICAL QUALITY CONTROL　 /　 PRACTICE|KAWALAN KUALITI BERSTATISTIK / LATIHAN PERIBADI
+Restore example|Pulihkan contoh
+Longer series|Siri panjang
+Undo|Buat asal
+Clear session|Kosongkan sesi
+01　Observations|01　Pemerhatian
+One line per group in time order. Use unique IDs and commas. Synthetic or anonymous data only.|Satu baris setiap kumpulan mengikut masa. Gunakan ID unik dan koma. Data rekaan atau tanpa nama sahaja.
+Value|Nilai
+Low|Bawah
+High|Atas
+Centre|Tengah
+Working|Pengiraan
+Show working · assumptions and interpretation|Langkah pengiraan · andaian dan tafsiran
+Rows are equally spaced by order. Signals require a strict crossing. A short chart cannot establish stability. Investigate measurement and recording changes first.|Baris dipaparkan mengikut urutan pada jarak sama. Isyarat hanya berlaku apabila had dilampaui. Carta pendek tidak membuktikan kestabilan. Semak perubahan pengukuran dan rekod dahulu.
+Learn · Which method fits?|Belajar · Kaedah mana yang sesuai?
+Count each faulty item once with p or np. Three scratches on one item count as three events with c or u. Use p or u when exposure changes. Switch within these four methods to keep the rows.|Kira setiap item rosak sekali dengan p atau np. Tiga calar pada satu item dikira sebagai tiga kecacatan dengan c atau u. Gunakan p atau u apabila pendedahan berubah. Pertukaran antara empat kaedah ini mengekalkan baris.
+For one reading at each time use I–MR. For matched groups of readings inspect spread before X̄. For small persistent shifts compare EWMA and CUSUM at similar false-alarm rates. Use independent observations and a defensible baseline. A specification comes from requirements.|Gunakan I–MR bagi satu bacaan setiap masa. Semak sebaran kumpulan sebelum X̄. Untuk anjakan kecil berterusan, bandingkan EWMA dan CUSUM pada kadar amaran palsu setara. Gunakan pemerhatian bebas dan garis dasar berasas. Spesifikasi ditentukan oleh keperluan.
+Try predicting the effect of doubling exposure while keeping the observed fraction fixed. Then change one assumption and explain the result.|Ramalkan kesan menggandakan pendedahan pada pecahan yang sama. Ubah satu andaian dan terangkan hasilnya.
+Teach · 20-minute classroom activity|Mengajar · Aktiviti kelas 20 minit
+Start with p. Spend 3 minutes predicting the effect of sample size, 5 calculating A by hand, 5 changing A to seven rejects and 7 defending the decision. Award two points each for units, baseline, calculation, assumptions and interpretation.|Mulakan dengan p. Gunakan 3 minit untuk meramal kesan saiz sampel, 5 untuk mengira A secara manual, 5 untuk menukar bilangan ditolak kepada tujuh dan 7 untuk mempertahankan keputusan. Beri dua markah bagi setiap aspek iaitu unit, garis dasar, pengiraan, andaian dan tafsiran.
+Hide / reveal results|Sembunyi / papar hasil
+Projection on / off|Mod tayangan
+Research · Reproduction record|Penyelidikan · Rekod untuk mengulang analisis
+Question, units, sampling design, exclusions, sensitivity check and limitations|Soalan, unit, reka bentuk persampelan, pengecualian, semakan kepekaan dan batasan
+Copy analysis|Salin analisis
+References and privacy|Rujukan dan privasi
+Statistical Quality Lab · NIST/SEMATECH handbook chapter 6, sections 6.2–6.3. MIT 2.830J Spring 2008 Quiz 1. Local memory only. No analytics or uploads. Copying places your data on the system clipboard. Close the tab after clearing. For coursework only.|Makmal Kualiti Berstatistik · Buku panduan NIST/SEMATECH bab 6, bahagian 6.2–6.3. MIT 2.830J Kuiz 1 tahun 2008. Memori setempat sahaja. Tiada penjejakan atau muat naik. Salinan masuk ke papan klip sistem. Tutup tab selepas mengosongkan sesi. Untuk pembelajaran sahaja.
+Reference fraction|Pecahan rujukan
+Events per exposure unit|Kecacatan per unit pendedahan
+Mean|Min
+Lower specification|Spesifikasi bawah
+Upper specification|Spesifikasi atas
+Sample size|Saiz sampel
+Acceptance count|Bilangan penerimaan
+ID, exposure, count|ID, pendedahan, bilangan
+ID, reading|ID, bacaan
+ID, readings (2–10)|ID, bacaan (2–10)
+Sequence →　● Observation　 ┄ Centre|Urutan →　● Pemerhatian　 ┄ Tengah
+Control limits|Had kawalan
+Specifications|Spesifikasi
+Probability bounds|Had kebarangkalian
+Compare acceptance probabilities across rows.|Bandingkan kebarangkalian penerimaan antara baris.
+Sparse counts. Three-sigma limits can give unequal false-alarm risks.|Bilangan kecil. Had tiga sigma boleh memberikan risiko amaran palsu yang berbeza.
+Binomial acceptance probability. The midpoint is a visual guide only. Fixed finite lots sampled without replacement need a hypergeometric model.|Kebarangkalian penerimaan binomial. Titik tengah sebagai panduan sahaja. Gunakan model hipergeometri untuk lot terhingga tanpa penggantian.
+Repeatability|Kebolehulangan
+Interaction|Interaksi
+Operator|Pengendali
+Part|Komponen
+SE repeat variance|Ralat piawai varians ulangan
+Intercept|Pintasan
+Curvature|Kelengkungan
+Run example|Jalankan contoh
+Advanced laboratories|Makmal lanjutan
+Settings|Tetapan`.split('\n').map(x=>x.split('|'))
+const terms=[
+['Pecahan ditolak','Enam ditolak setiap kumpulan. Adakah risiko sama?','Hasil binari bebas. Tengah p₀, had p₀ ± 3√(p₀(1−p₀)/n) dalam [0,1]. Selang Wilson 95% menganggar kebarangkalian kumpulan dan berbeza daripada had kawalan serta ekor atas.'],
+['Unit ditolak','Berapa unit gagal?','n tetap. Darab had p dengan n. Kira setiap unit sekali sahaja.'],
+['Bilangan kecacatan','Adakah bilangan kecacatan luar biasa?','Pendedahan sama. Min Poisson M = kadar × pendedahan. Had M ± 3√M dengan minimum sifar.'],
+['Kecacatan per unit','Adakah pendedahan berubah?','Kadar Poisson r ± 3√(r/pendedahan), minimum sifar. Semak pengelompokan dan serakan berlebihan.'],
+['Individu','Sejauh mana bacaan berturutan berubah?','Min ± 3 × purata julat bergerak / 1.128. Had atas julat = 3.267 × purata julat. Elakkan bacaan berkorelasi.'],
+['Min kumpulan','Adakah julat stabil?','Saiz subkumpulan sama. σ = purata julat / d₂. Separuh lebar julat 3d₃σ. Had min ialah min keseluruhan ± 3σ/√n. Model normal.'],
+['Min kumpulan','Adakah sebaran dalam kumpulan stabil?','σ = purata sisihan piawai sampel / c₄. Separuh lebar 3σ√(1−c₄²). Min keseluruhan ± 3σ/√n. Subkumpulan normal sama saiz.'],
+['Min terlicin','Adakah anjakan semakin besar?','Mula pada μ. Kemas kini z = λx + (1−λ)z terdahulu. Had tetap μ ± 3σ√(λ/(2−λ)).'],
+['Anjakan terkumpul','Adakah anjakan kecil berterusan?','Mula pada sifar. Tambah bacaan piawai tolak k pada jumlah positif, minimum sifar. Tambah bacaan piawai tambah k pada jumlah negatif, maksimum sifar. Papar nilai bermagnitud terbesar tanpa set semula.'],
+['Pp dan Ppk','Bandingkan sebaran dengan spesifikasi','Gunakan sisihan piawai keseluruhan s. Bahagi lebar spesifikasi dengan 6s untuk Pp dan margin bertanda terdekat dengan 3s untuk Ppk.'],
+['Penerimaan','Berapakah kebarangkalian menerima lot?','Jumlahkan kebarangkalian binomial dari sifar hingga bilangan penerimaan. Cabutan bebas. Bandingkan pecahan rosak rendah dan tinggi.']]
+Object.values(methods).forEach((v,i)=>{pairs.push([v[0],(i===9?'Prestasi':i===10?'Persampelan':v[0].split(' · ')[0])+' · '+terms[i][0]],[v[1],terms[i][1]],[v[5],terms[i][2]])})
+const dict=new Map(pairs),original=new WeakMap()
+function translate(t){if(t.includes(' 95% '))t=t.replace(/^Repeatability|^Interaction|^Operator|^Part/,v=>dict.get(v)||v);if(t.startsWith('02　'))return '02　'+translate(t.slice(3));return dict.get(t.trim())||t.replace(' · limits ',' · had ').replace(' to ',' hingga ').replace(' at p = ',' pada p = ').replace('below numerical range','di bawah julat berangka').replace(' effect',' kesan').replace(' effect',' kesan').replace('Curvature','Kelengkungan').replace('signals','isyarat').replace('Outside ·','Di luar ·').replace('updated z at','z dikemas kini pada').replace('Specification comparison','Perbandingan spesifikasi').replace('upper','atas').replace('Overall sample SD','Sisihan piawai keseluruhan').replace('Check stability and distribution before interpretation.','Semak kestabilan dan taburan sebelum tafsiran.').replace('moving range signal.','isyarat julat bergerak.').replace('spread signal. Investigate spread first.','isyarat sebaran. Semak sebaran dahulu.').replace('No plotted point outside','Tiada titik di luar').replace('Outside ','Di luar ').replace('control limits','had kawalan').replace('specifications','spesifikasi')}
+function language(){
+ document.documentElement.lang=bm?'ms':'en'
+ const tree=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT)
+ let t
+ while(t=tree.nextNode()){
+ if(t.parentElement.matches('#body td:first-child'))continue;if(t.parentElement.closest('script,style,textarea,pre,#adv,#hint,#config,#values,#status'))continue
+ if(!original.has(t))original.set(t,t.nodeValue)
+ let s=original.get(t);t.nodeValue=bm?translate(s):s
+ }
+ $('adv').setAttribute('aria-label',bm?'Makmal lanjutan':'Advanced laboratory')
+ document.querySelector('svg')?.setAttribute('aria-label',bm?'Keputusan mengikut turutan. Lihat jadual.':'Ordered results. See table.')
+ if(bm&&$('error').textContent){
+ let msg=$('error').textContent,who=msg.includes(' —')?msg.split(' —')[0].replace(/^Row /,'Baris ').replace(/^Setting /,'Tetapan ')+' · ':''
+ let cases=[['unique ID','Gunakan ID unik sepanjang 1 hingga 16 aksara.'],['unequal exposure','Pendedahan berbeza. Pilih p untuk unit atau u untuk kecacatan.'],['Reference','Gunakan kadar rujukan positif. Bagi p dan np, kadar mesti kurang daripada satu.'],['Zero','Sebaran sifar. Semak resolusi alat.'],['specification','Had atas mesti melebihi had bawah.'],['count must','Masukkan bilangan bulat bukan negatif. Unit ditolak tidak boleh melebihi saiz sampel.'],['exposure','Gunakan ID, pendedahan bulat 1 hingga 5000 dan bilangan.'],['groups','Perlu dua kumpulan atau lebih dengan 2 hingga 10 bacaan sama banyak.'],['fraction','Masukkan satu pecahan antara 0 dan 1.'],['100 ordered','Had 100 baris.'],['sample size','Saiz sampel 1 hingga 5000. Bilangan penerimaan antara sifar dan n−1.'],['Positive','Gunakan σ dan tetapan positif. λ tidak boleh melebihi 1.'],['one measurement','Satu bacaan bagi setiap ID.'],['two observations','Perlu sekurang-kurangnya dua bacaan.']]
+ $('error').textContent=who+(cases.find(v=>msg.includes(v[0]))?.[1]||'Masukkan nombor sah dengan titik perpuluhan. Semak julat dan sebaran.')
+ }
+ $('method').setAttribute('aria-label',bm?'Kaedah':'Method')
+ $('lang').textContent=bm?'English':'Bahasa Melayu'
+}
+
+const recipe={
+ fplan:['Finite plan search|Carian pelan lot terhingga','N,D₁,D₂,α max,β max',[100,2,10,.05,.10],'','Enter lot size up to 1000 and two whole defective counts in increasing order. Minimize sample size for sampling without replacement. Check both risks before rounding.|Masukkan saiz lot sehingga 1000 dan dua bilangan unit rosak mengikut urutan menaik. Minimumkan saiz sampel tanpa penggantian. Semak kedua-dua risiko sebelum pembundaran.'],
+ within:['Capability|Keupayaan','LSL,USL',[9,11],'A,10,10.1,9.9\nB,10.2,10,10.1\nC,9.7,9.9,10','One rational subgroup per row. Pooled within variance uses residual df. Pp uses all readings. Cp bounds assume common normal variance and independent data. Check stability.|Satu subkumpulan rasional setiap baris. Varians terkumpul menggunakan darjah kebebasan baki. Pp menggunakan semua bacaan. Had Cp mengandaikan varians normal sepunya dan data bebas. Semak kestabilan.'],
+ factor:['2² factorial|Faktoran 2²','',[],'--,10,11,9\n-+,15,13,14\n+-,12,11,13\n++,21,22,20\n00,14,13,15','Order A,B as −−, −+, +−, ++ and optional centre. Independent replicates in columns. Randomize collection. F uses pure error. Confirm predictions on fresh runs.|Urutan A,B ialah −−, −+, +−, ++ dan titik tengah pilihan. Replikasi bebas dalam lajur. Rawakkan pengumpulan. F menggunakan ralat tulen. Sahkan ramalan dengan percubaan baharu.'],
+ gage:['Crossed Gage R&R|Tolok R&R bersilang','Operators|Bilangan pengendali',[2],'P1A,10,11\nP1B,12,11\nP2A,15,16\nP2B,16,18\nP3A,20,19\nP3B,21,22','Group rows by part, operators in identical order, repeats in columns. Balanced random effects with interaction. Negative variance estimates are retained but floored at zero for % study variation. 95% simultaneous variance bounds assume independent normal random effects. ↓ lower, ↑ upper. A zero upper bound on a difference can indicate incompatible estimates.|Kumpulkan mengikut komponen, urutan pengendali sama, ulangan dalam lajur. Model rawak seimbang dengan interaksi. Anggaran negatif dikekalkan tetapi diset sifar untuk peratus variasi kajian. Had varians serentak 95% mengandaikan kesan rawak normal bebas. ↓ bawah, ↑ atas. Had atas sifar bagi beza mungkin menunjukkan anggaran tidak serasi.'],
+ finite:['Finite lot|Lot terhingga','N,n,c',[100,10,1],'A,1\nB,5\nC,20','One defective count D per row. Hypergeometric sampling without replacement, N ≤ 5000. AOQ assumes sample repair and complete rectification of rejected lots.|Satu bilangan unit rosak D setiap baris. Persampelan hipergeometri tanpa penggantian, N ≤ 5000. AOQ mengandaikan pembaikan sampel dan pembetulan penuh lot ditolak.'],
+ plan:['Plan search|Carian pelan','AQL,LTPD,α max,β max,n max',[.01,.05,.05,.1,250],'','Binomial model. Search increasing n up to 1000 and choose the smallest c meeting both risk ceilings. Verify near-boundary decisions independently.|Model binomial. Cari n menaik sehingga 1000 dan pilih c terkecil yang memenuhi kedua-dua had risiko. Sahkan keputusan hampir had secara bebas.'],
+ sim:['Paired simulation|Simulasi berpasangan','λ,L,Shift|Anjakan,Seed|Benih',[.2,2.85849174,.5,1279],'','2,000 pairs of independent normal streams with shared draws within pairs. Shift from time 1. Fixed limits, capped means at 1,000. Compare baseline before shifts. The approximate 95% interval is for simulation error in the mean difference. Use a positive integer seed.|2,000 pasangan siri normal bebas dengan cabutan sama dalam pasangan. Anjakan sejak masa 1. Had tetap, min dihadkan pada 1,000. Bandingkan garis dasar dahulu. Selang anggaran 95% mengukur ralat simulasi bagi beza min. Gunakan benih integer positif.'],
+ ma:['Moving average|Purata bergerak','μ,σ,Window|Tetingkap',[50,2,3],series,'One reading per row. Only complete windows. Adjacent averages overlap and are dependent. Limits use σ divided by the square root of window length.|Satu bacaan setiap baris. Tetingkap lengkap sahaja. Purata bertindih saling bergantung. Had menggunakan σ dibahagi punca kuasa dua panjang tetingkap.']
+}
+function tr(t){return t.split('|')[bm?1:0]||t.split('|')[0]}
+function panel(reset=true){
+ let k=$('adv').value||'within',q=recipe[k],prev=Array.from($('config').querySelectorAll('input'),i=>i.value)
+ $('adv').replaceChildren();for(let key in recipe)$('adv').add(new Option(tr(recipe[key][0]),key));$('adv').value=k
+ $('config').replaceChildren();q[2].forEach((v,i)=>{let l=document.createElement('label'),t=document.createElement('input');l.textContent=tr(q[1].split(',')[i]);t.value=reset?v:prev[i];l.append(t);$('config').append(l)})
+ $('ax').hidden=!q[3];if(reset)$('ax').value=q[3]||'X,1';$('hint').textContent=tr(q[4]);runAdv()
+}
+function runAdv(){
+ let k=$('adv').value,h=Array.from($('config').querySelectorAll('input'),i=>i.value)
+ $('values').replaceChildren();$('astatus').textContent='';$('acopy').disabled=true
+ try{let result=advanced(k,$('ax').value,h);$('acopy').disabled=false;for(let [name,v] of result)row('values',[bm?translate(name):name,Number(v.toPrecision(9))],'td')}
+ catch(e){row('values',[e.message==='Infeasible'?tr('No feasible plan within this limit.|Tiada pelan yang memenuhi had ini.'):tr('Check numeric settings, unique IDs, equal row sizes and nonzero spread.|Semak tetapan angka, ID unik, saiz baris sama dan sebaran bukan sifar.')],'td')}
+}
+$('adv').onchange=()=>panel();$('ax').oninput=$('config').oninput=runAdv;$('again').onclick=()=>panel()
+panel()
+
+$('acopy').onclick=async()=>{try{await navigator.clipboard.writeText([$('adv').selectedOptions[0].text,$('hint').textContent,...Array.from($('config').querySelectorAll('input'),x=>x.parentNode.textContent+x.value),$('ax').hidden?'':$('ax').value,$('values').innerText].join('\n'));$('astatus').textContent=tr('Copied|Disalin')}catch{$('astatus').textContent=tr('Select table to copy|Pilih jadual untuk disalin')}}
+
+load('p')
+
+if(location.hash==='#advanced')document.getElementById('advanced').open=true;
+</script></html>
+

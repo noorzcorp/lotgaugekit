@@ -8,7 +8,8 @@ const { [engine]: browserType } = require("playwright"),
   const server = require("node:http").createServer((req, res) => {
     const file = req.url === "/" ? "index.html" : req.url.slice(1);
     const types = new Map([
-      ["index.html", "text/html"], ["style.css", "text/css"],
+      ["index.html", "text/html"], ["inspection.html", "text/html"], ["control.html", "text/html"],
+      ["statistics.css", "text/css"], ["statistics.js", "text/javascript"], ["style.css", "text/css"],
       ["core.js", "text/javascript"], ["app.js", "text/javascript"],
       ["sw.js", "text/javascript"],
       ["practice.html", "text/html"], ["practice.css", "text/css"],
@@ -29,7 +30,7 @@ const { [engine]: browserType } = require("playwright"),
     p.on("request", (r) => {
       if (!r.url().startsWith(url)) errors.push("Unexpected network");
     });
-    await p.goto(url);
+    await p.goto(url + "inspection.html");
     await p.evaluate(() => navigator.serviceWorker.ready);
     await p.waitForFunction(() => navigator.serviceWorker.controller !== null);
     // Test offline reload with the actual origin unavailable on every engine.
@@ -38,6 +39,11 @@ const { [engine]: browserType } = require("playwright"),
       server.closeAllConnections();
     });
     await p.reload();
+    await p.goto(url);
+    await p.waitForSelector("#plot svg");
+    await p.goto(url+"control.html");
+    await p.waitForSelector("#plot svg");
+    await p.goto(url+"inspection.html");
     const click = (name) =>
         p.getByRole("button", { name, exact: true }).first().click(),
       fill = (k, v) => p.locator('[name="' + k + '"]').fill(v);
@@ -275,7 +281,7 @@ const { [engine]: browserType } = require("playwright"),
     assert.equal(await p.evaluate(() => window.storageAttempt), undefined);
     await p.goto(url + "cedar.html");
     assert.match(await body(), /Ke mana hilangnya angka sifar/);
-    await p.goto(url);
+    await p.goto(url + "inspection.html");
     assert.equal(await p.evaluate(k => localStorage.getItem(k), key), beforePractice);
     assert.deepEqual(errors, []);
     console.log(engine + " offline workflow passed");

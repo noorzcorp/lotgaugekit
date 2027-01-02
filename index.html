@@ -1,68 +1,22 @@
 <!doctype html>
-<html lang="en">
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta
-    http-equiv="Content-Security-Policy"
-    content="default-src 'none'; script-src 'self'; style-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"
-  />
-  <title>LotGaugeKit · Incoming inspection and supplier PPM</title>
-  <meta name="description" content="Check incoming lots against supplier PPM targets, rank defect categories and track corrective actions. Works offline with local CSV and JSON files." />
-  <link rel="stylesheet" href="style.css" />
-  <header>
-    <strong>◈ LotGaugeKit</strong><button id="mode">Explore sample</button>
-  </header>
-  <main>
-    <div class="learn">
-      <a href="practice.html">Try the five-minute receiving challenge</a>
-      <a href="guide/">Worked examples</a>
-    </div>
-    <p id="state"></p>
-    <p id="error" role="alert"></p>
-    <nav>
-      <button>Overview</button><button>Calculator</button><button>Pareto</button
-      ><button>Scenarios</button><button>Annual plan</button><button>Actions</button
-      ><button>Records</button>
-    </nav>
-    <div id="filters">
-      <label>Supplier<select id="supplier"></select></label>
-      <label>From<input type="month" placeholder="YYYY-MM" id="start" /></label
-      ><label>Through<input type="month" placeholder="YYYY-MM" id="end" /></label>
-      <label
-        >Overall target · PPM<input
-          id="target"
-          type="number"
-          min="0"
-          max="1000000"
-          value="1000"
-      /></label>
-      <button id="reset">Reset filters</button>
-      <details>
-        <summary>Exclude suppliers</summary>
-        <div class="row">
-          <button id="includeAll">Include all</button>
-          <button id="excludeAll">Exclude all</button>
-          <small>Checked suppliers are excluded.</small>
-        </div>
-        <div id="exclude"></div>
-      </details>
-      <small id="scope" aria-live="polite"></small>
-    </div>
-    <section id="view"></section>
-    <footer>
-      LotGaugeKit · 1.2.0 · main r5 · NoorzCorp<br />Keep an external JSON backup.
-      Clearing site data can erase records.
-    </footer>
-  </main>
-  <section id="sheet" hidden aria-label="Print summary"></section>
-  <dialog aria-labelledby="heading">
-    <form id="editor">
-      <h2 id="heading"></h2>
-      <div id="inputs"></div>
-      <p role="alert" id="warning"></p>
-      <button>Save</button> <button type="button" id="cancel">Cancel</button>
-    </form>
-  </dialog>
-  <script src="core.js"></script>
-  <script src="app.js"></script>
-</html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Statistical Quality Lab · LotGaugeKit</title>
+<link rel="stylesheet" href="statistics.css">
+<header><nav><strong>∿　LotGaugeKit</strong><a href="control.html">Control charts</a><a href="control.html#advanced">Advanced labs</a><a href="inspection.html">Incoming inspection</a><button id="lang">Bahasa Melayu</button></nav></header>
+<main>
+<small id="tag">STATISTICAL QUALITY LAB　 /　 EXPLORATORY ANALYSIS</small>
+<h1 id="title">What does the average hide?</h1>
+<p id="intro">Compare four datasets with almost identical summaries. Change a value to see how one point can move a fitted line.</p>
+<div class="tabs"><select id="mode" aria-label="Analysis"><option>Linear regression</option><option>Descriptive statistics</option></select><div id="sets"></div></div>
+<div class="grid">
+<section><h2 id="input">Observations</h2><label id="guide" for="rows"></label>
+<textarea id="rows" autocomplete="off" spellcheck="false" rows="11"></textarea>
+<button id="clear">Clear</button><button id="reset">Reset example</button></section>
+<section><h2 id="plotname"></h2><div id="metrics"></div><div id="plot"></div><p id="message" role="status"></p></section>
+</div>
+<details open><summary id="steps">Show calculations</summary><pre id="work"></pre></details>
+<details><summary id="teach">Classroom exercise</summary><p id="exercise"></p></details>
+<p id="safety"></p>
+<footer>NIST/SEMATECH · EDA 1.1.6, 1.2.5.2–3 · Anscombe (1973) · <a href="education/">Inspection cases</a> · <a href="control.html">SPC / DOE / Gage R&amp;R</a></footer>
+</main><script src="statistics.js"></script></html>

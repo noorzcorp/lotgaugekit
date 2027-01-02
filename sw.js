@@ -1,6 +1,6 @@
 const prefix = "lotgaugekit-" + self.registration.scope + "-",
-  cacheName = prefix + "1.2.0-r5";
-const urls = ["./", "index.html", "style.css", "app.js", "core.js",
+  cacheName = prefix + "sqc-01";
+const urls = ["./", "index.html", "inspection.html", "control.html", "statistics.css", "statistics.js", "style.css", "app.js", "core.js",
   "practice.html", "practice-ms.html", "cedar.html", "practice.css", "practice.js"].map(
   (x) => new URL(x, self.registration.scope).href,
 );

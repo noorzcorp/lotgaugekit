@@ -1,5 +1,7 @@
 # LotGaugeKit
 
+[Statistical Quality Lab](https://noorzcorp.github.io/lotgaugekit/) · Explore four Anscombe datasets, paste anonymous observations, compare descriptive statistics and fit a straight line. [Control charts and advanced exercises](https://noorzcorp.github.io/lotgaugekit/control.html) are for coursework. [Original inspection workspace](https://noorzcorp.github.io/lotgaugekit/inspection.html) retains its browser storage.
+
 [Classroom exercises in English and Bahasa Melayu](https://noorzcorp.github.io/lotgaugekit/education/) · Three fictional inspection cases, a printable workbook and an interactive PPM demonstration.
 
 [English challenge](https://noorzcorp.github.io/lotgaugekit/practice.html) · [Latihan Bahasa Melayu](https://noorzcorp.github.io/lotgaugekit/practice-ms.html) · [Printable case and answer key](https://noorzcorp.github.io/lotgaugekit/cedar.html)
@@ -30,7 +32,7 @@ The software was developed with OpenAI Codex assistance. All example companies, 
 
 ## Try a supplier review with sample data
 
-Did April meet the target? Open the [demo](https://noorzcorp.github.io/lotgaugekit/), choose **Explore sample**, and set both **From** and **Through** to April 2026. Leave all suppliers selected and the overall target at 1,000 PPM.
+Did April meet the target? Open the [inspection demo](https://noorzcorp.github.io/lotgaugekit/inspection.html), choose **Explore sample**, and set both **From** and **Through** to April 2026. Leave all suppliers selected and the overall target at 1,000 PPM.
 
 | View | What to look for | What it means |
 | --- | --- | --- |
